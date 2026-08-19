@@ -1,0 +1,5396 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>महाकाली प्रादेशिक अस्पताल — प्रयोगशाला व्यवस्थापन प्रणाली</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<!-- Favicon: small, neutral medical icon -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%232B6CB0'/%3E%3Cpath d='M50 26v48M26 50h48' stroke='%23fff' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+    :root {
+  /* Primary (Trust & Professionalism) */
+  --primary:#2B6CB0;
+  --primary-dark:#1E4E8C;
+  --primary-darker:#153E6A;
+
+  /* Government / Institutional Blue */
+  --gov-navy:#2C5282;
+  --gov-blue:#3182CE;
+
+  /* Healing & Medical */
+  --teal:#2C7A7B;
+
+  /* Accent (Use minimally) */
+  --crimson:#D64545;
+  --gold:#E6B422;
+
+  /* Status Colors */
+  --success:#2F855A;
+  --success-bg:#E6F4EA;
+
+  --warning:#D69E2E;
+  --warning-bg:#FFF8E1;
+
+  --danger:#E53E3E;
+  --danger-bg:#FDECEC;
+
+  --info:#3182CE;
+  --info-bg:#EBF8FF;
+
+  --violet:#6B46C1;
+  --violet-bg:#F3F0FF;
+
+  /* Backgrounds (Clean & Clinical) */
+  --bg:#F7FAFC;
+  --card:#FFFFFF;
+  --border:#E2E8F0;
+
+  /* Text */
+  --text:#1A202C;
+  --text-soft:#4A5568;
+  --text-faint:#A0AEC0;
+
+  /* UI Feel */
+  --radius:10px;
+  --shadow:0 2px 6px rgba(0,0,0,0.04), 0 6px 20px rgba(49,130,206,0.08);
+}
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{font-size:15px;}
+  body{
+    font-family:'Inter','Noto Sans Devanagari',sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.5; font-size:.93rem;
+  }
+  body.high-contrast{ --bg:#000; --card:#111; --text:#fff; --text-soft:#e2e2e2; --border:#555; --primary:#3EA6FF; --primary-dark:#1D5C9E;}
+  body.high-contrast .stat-card,body.high-contrast .panel,body.high-contrast .side-card{background:#0e0e0e;}
+  a{color:inherit; text-decoration:none;}
+  button{font-family:inherit; cursor:pointer;}
+  input,select,textarea{font-family:inherit;}
+  .np{font-family:'Noto Sans Devanagari',sans-serif;}
+    .hidden{display:none !important;}
+    /* Primary language toggle rules: hide the alternate-language blocks */
+    .lang-en .ne-only{display:none !important;}
+    .lang-ne .en-only{display:none !important;}
+    /* Also support legacy `np`/`en` classes used across the template */
+    .lang-en .np{display:none !important;}
+    .lang-ne .en{display:none !important;}
+    /* Ensure language-specific blocks are visible by default when not hidden */
+    .ne-only, .en-only, .np, .en{display:inline !important;}
+
+    /* Screen-reader-only utility (accessible hiding) */
+    .sr-only{position:absolute !important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
+
+  /* ---------- skip link (kept for accessibility, hidden until focused) ---------- */
+  .skip-link{position:absolute; left:10px; top:-60px; background:#fff; color:var(--primary-darker); padding:9px 14px; border-radius:5px; font-size:.78rem; font-weight:700; z-index:500; box-shadow:var(--shadow); transition:top .15s;}
+  .skip-link:focus{top:10px;}
+
+  .flag-line{height:4px; display:flex;}
+  .flag-line div{flex:1;}
+  .flag-line .c1{background:var(--crimson);} .flag-line .c2{background:var(--gov-navy);}
+
+  /* ---------- header top (gradient navy → blue, like mohp.gov.np) ---------- */
+  .gov-header{background:linear-gradient(90deg,var(--gov-navy) 0%,var(--gov-navy) 32%,var(--gov-blue) 58%,var(--gov-blue) 100%); padding:14px 22px; display:flex; align-items:center; justify-content:space-between; gap:22px; flex-wrap:wrap;}
+  .brand-block{display:flex; align-items:center; gap:13px;}
+  .brand-text .kicker{font-size:.72rem; color:#dce8f7; font-weight:600; letter-spacing:.02em;}
+  .brand-text .ministry{font-size:.72rem; color:#c3d5ea; font-weight:500; margin-top:1px;}
+  .brand-text h1{font-family:'Noto Serif Devanagari',serif; font-size:1.18rem; color:#fff; margin-top:2px; line-height:1.3;}
+  .brand-text .sub{font-size:.72rem; color:#c3d5ea; font-weight:500; margin-top:1px;}
+
+  .notice-pill{flex:1; min-width:260px; display:flex; align-items:center; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.18); border-radius:8px; padding:7px 8px 7px 14px; gap:10px; overflow:hidden;}
+    .notice-pill .np-label{flex-shrink:0; color:#FFC24B; font-weight:700; font-size:.78rem; display:flex; align-items:center; gap:8px; white-space:nowrap; text-decoration:none;}
+    .notice-pill .np-label i{margin-right:6px; color:#fff;}
+    .notice-pill .np-div{width:1px; align-self:stretch; background:rgba(255,255,255,.18); flex-shrink:0; margin-left:6px; margin-right:8px;}
+    .notice-pill .ticker-track{position:relative; overflow:hidden; flex:1;}
+    .ticker-items{display:inline-block; padding-left:100%; white-space:nowrap; animation:scroll-left 30s linear infinite; color:#eef4fb; font-size:.78rem; font-weight:600;}
+    .ticker-items a{color:#eef4fb; text-decoration:underline; opacity:0.95; margin-right:10px;}
+    .ticker-items .sep{opacity:.7; margin:0 8px;}
+  @keyframes scroll-left{0%{transform:translateX(0);}100%{transform:translateX(-100%);}}
+
+  .header-right{display:flex; align-items:center; gap:12px; flex-shrink:0;}
+  .np-flag{width:26px; height:auto; flex-shrink:0;}
+  .date-block{text-align:right; font-size:.7rem; color:#dbe6f4; font-weight:600; line-height:1.55;}
+  .date-block b{color:#fff; font-weight:700;}
+
+  /* ---------- nav row (white, like mohp.gov.np) ---------- */
+  .gov-nav-wrap{background:var(--card); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; padding:0 22px; gap:14px; flex-wrap:wrap;}
+    .gov-nav-wrap{box-shadow:0 4px 18px rgba(16,52,96,0.04);} /* subtle lift */
+  .gov-nav{display:flex; align-items:center; overflow-x:auto; flex:1; min-width:0;}
+  .gov-nav button{background:none; border:none; color:var(--primary-darker); font-size:.78rem; font-weight:600; padding:13px 14px; display:flex; align-items:center; gap:6px; white-space:nowrap; border-bottom:3px solid transparent;}
+  .gov-nav button.active{color:var(--gov-blue); border-bottom:3px solid var(--crimson);}
+  .gov-nav button:hover{color:var(--gov-blue);}
+  .nav-tools{display:flex; align-items:center; gap:10px; padding:10px 0; flex-shrink:0;}
+  .g-search{display:flex; align-items:center; gap:6px; background:var(--bg); border:1px solid var(--border); border-radius:20px; padding:7px 8px 7px 13px; width:190px;}
+  .g-search input{border:none; background:none; outline:none; font-size:.78rem; width:100%; color:var(--text);}
+  .g-search button{background:none; border:none; color:var(--text-soft); display:flex; align-items:center;}
+  .lang-toggle{border:1px solid var(--border); border-radius:6px; padding:5px 9px; font-weight:700; background:#fff; font-size:.72rem; color:var(--gov-blue);}
+  .social-ic{display:flex; align-items:center; gap:6px;}
+  .social-ic a,.social-ic button{width:27px; height:27px; border-radius:5px; background:var(--bg); color:var(--text-soft); display:flex; align-items:center; justify-content:center; font-size:.76rem; border:none;}
+  .social-ic a:hover,.social-ic button:hover{background:var(--gov-blue); color:#fff;}
+  .bell-wrap{position:relative; font-size:1.02rem;}
+  .bell-dot{position:absolute; top:-2px; right:-2px; width:8px; height:8px; background:var(--crimson); border-radius:50%; border:2px solid #fff;}
+  .bell-drop{position:absolute; top:38px; right:-10px; width:290px; background:var(--card); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); z-index:80; padding:6px 0;}
+  .bell-drop .bd-head{padding:9px 14px; font-weight:700; font-size:.78rem; border-bottom:1px solid var(--border);}
+  .bell-drop .bd-item{padding:9px 14px; font-size:.76rem; border-bottom:1px solid var(--border); color:var(--text-soft);}
+  .bell-drop .bd-item b{color:var(--text); font-weight:600;}
+  .profile-chip{display:flex; align-items:center; gap:8px; border-left:1px solid var(--border); padding-left:12px;}
+  .avatar{width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg,var(--gov-blue),var(--teal)); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:.7rem; flex-shrink:0;}
+  .profile-chip .name{font-size:.76rem; font-weight:700;}
+  .profile-chip .role{font-size:.66rem; color:var(--text-soft);}
+
+  /* ---------- accessibility floating button (like mohp.gov.np) ---------- */
+  .a11y-fab{position:fixed; left:50%; transform:translateX(-50%); bottom:20px; width:46px; height:46px; border-radius:50%; background:var(--gov-blue); color:#fff; border:none; font-size:1.2rem; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 18px rgba(30,60,110,.4); z-index:150;}
+  .a11y-fab:hover{background:var(--primary-darker);}
+  .a11y-panel{position:fixed; left:50%; transform:translateX(-50%); bottom:74px; width:250px; background:var(--card); border:1px solid var(--border); border-radius:10px; box-shadow:0 12px 34px rgba(0,0,0,.22); z-index:150; padding:14px 16px; display:none;}
+  .a11y-panel.open{display:block;}
+  .a11y-panel h4{font-size:.78rem; margin-bottom:10px; color:var(--primary-darker);}
+  .a11y-row{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; font-size:.76rem; color:var(--text-soft); font-weight:600;}
+  .a11y-row:last-child{margin-bottom:0;}
+  .font-ctrl{display:flex; align-items:center; gap:3px; border:1px solid var(--border); border-radius:5px; padding:1px 5px;}
+  .font-ctrl button{padding:2px 6px; font-weight:700; background:none; border:none; color:var(--text);}
+  .a11y-toggle-btn{border:1px solid var(--border); border-radius:5px; padding:3px 9px; font-weight:700; background:var(--bg); font-size:.7rem; color:var(--text);}
+  .a11y-toggle-btn.on{background:var(--gov-blue); color:#fff; border-color:var(--gov-blue);}
+
+  .breadcrumb{padding:9px 22px; font-size:.74rem; color:var(--text-soft); display:flex; gap:6px; align-items:center; background:var(--card); border-bottom:1px solid var(--border);}
+  .breadcrumb b{color:var(--text);}
+
+  .layout{display:grid; grid-template-columns:1fr 300px; gap:18px; padding:14px 22px 40px; align-items:start; max-width:1500px; margin:0 auto;}
+  @media(max-width:980px){.layout{grid-template-columns:1fr;}}
+  @media(max-width:860px){
+    .notice-pill{order:3; width:100%; flex-basis:100%;}
+    .header-right{margin-left:auto;}
+    .gov-nav-wrap{flex-wrap:wrap;}
+    .nav-tools{flex-wrap:wrap; width:100%; justify-content:flex-end; padding:8px 0 10px;}
+  }
+  @media(max-width:560px){
+    .g-search{width:130px;}
+    .profile-chip .role{display:none;}
+    .date-block{display:none;}
+  }
+  .page-title-row{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; flex-wrap:wrap; gap:10px;}
+  .page-title-row h2{font-family:'Noto Serif Devanagari',serif; font-size:1.18rem; color:var(--primary-darker);}
+  .page-title-row .eng{font-size:.74rem; color:var(--text-soft); font-weight:500;}
+  .btn{border:none; border-radius:6px; padding:8px 14px; font-size:.76rem; font-weight:700; display:inline-flex; align-items:center; gap:6px;}
+  .btn-primary{background:var(--primary); color:#fff;} .btn-primary:hover{background:var(--primary-dark);}
+  .btn-outline{background:#fff; color:var(--primary); border:1.4px solid var(--primary);}
+  .btn-crimson{background:var(--crimson); color:#fff;}
+  .btn-teal{background:var(--teal); color:#fff;}
+  .btn-sm{padding:5px 10px; font-size:.7rem; border-radius:5px;}
+  .btn:disabled{opacity:.45; cursor:not-allowed;}
+
+  .stat-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:18px;}
+  @media(max-width:760px){.stat-grid{grid-template-columns:repeat(2,1fr);}}
+  .stat-card{background:var(--card); border:1px solid var(--border); border-left:4px solid var(--primary); border-radius:var(--radius); padding:14px; box-shadow:var(--shadow);}
+  .stat-card.c2{border-left-color:var(--teal);} .stat-card.c3{border-left-color:var(--warning);} .stat-card.c4{border-left-color:var(--success);}
+  .stat-card .lbl{font-size:.68rem; color:var(--text-soft); font-weight:600; text-transform:uppercase; letter-spacing:.02em;}
+  .stat-card .val{font-family:'JetBrains Mono',monospace; font-size:1.7rem; font-weight:700; margin:3px 0 4px;}
+  .stat-card .lnk{font-size:.68rem; color:var(--primary); font-weight:700; background:none; border:none;}
+
+  .panel{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); margin-bottom:16px; overflow:hidden;}
+  .panel-head{padding:12px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;}
+  .panel-head h3{font-size:.86rem; font-weight:700; display:flex; align-items:center; gap:7px;}
+  .panel-head .eng-small{font-size:.68rem; color:var(--text-soft); font-weight:500;}
+  .panel-body{padding:14px 16px;}
+  .panel-tools{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+  .mini-search{display:flex; align-items:center; gap:5px; background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:5px 9px;}
+  .mini-search input{border:none; background:none; outline:none; font-size:.76rem; width:130px;}
+  .mini-select{border:1px solid var(--border); border-radius:6px; padding:5px 8px; font-size:.75rem; background:var(--card);} 
+
+  .dashboard-hero{display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 16px; border:1px solid var(--border); background:linear-gradient(135deg, rgba(43,108,176,.06), rgba(44,122,123,.04)); border-radius:var(--radius); margin-bottom:16px; flex-wrap:wrap;}
+  .hero-kicker{font-size:.68rem; color:var(--primary); font-weight:700; text-transform:uppercase; letter-spacing:.06em; margin-bottom:4px;}
+  .dashboard-hero h3{font-size:1rem; color:var(--primary-darker); margin-bottom:4px;}
+  .dashboard-hero p{font-size:.78rem; color:var(--text-soft);}
+  .hero-meta{display:flex; gap:8px; flex-wrap:wrap;}
+  .hero-pill{background:var(--card); border:1px solid var(--border); padding:8px 10px; border-radius:999px; font-size:.74rem; color:var(--text-soft);}
+  .dashboard-grid{display:grid; grid-template-columns:1.35fr .9fr; gap:16px; align-items:start;}
+  .dashboard-side{display:flex; flex-direction:column; gap:16px;}
+  @media(max-width:980px){.dashboard-grid{grid-template-columns:1fr;}}
+
+  table{width:100%; border-collapse:collapse; font-size:.8rem;}
+  thead th{text-align:left; font-size:.66rem; color:var(--text-soft); text-transform:uppercase; letter-spacing:.02em; padding:8px 9px; border-bottom:2px solid var(--border); font-weight:700;}
+  tbody td{padding:10px 9px; border-bottom:1px solid var(--border);}
+  tbody tr:hover{background:#F5F8FB;}
+  .token{font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--primary-darker); background:var(--info-bg); padding:2px 7px; border-radius:4px; font-size:.72rem;}
+  .status-pill{padding:3px 9px; border-radius:20px; font-size:.66rem; font-weight:700; display:inline-block; white-space:nowrap;}
+  .st-registered{background:var(--info-bg); color:var(--info);}
+  .st-processing{background:var(--info-bg); color:var(--info);}
+  .st-collected{background:var(--success-bg); color:var(--success);}
+  .st-waiting{background:var(--warning-bg); color:var(--warning);}
+  .st-review{background:var(--violet-bg); color:var(--violet);}
+  .st-ready{background:var(--success-bg); color:var(--success);}
+  .empty-row td{text-align:center; color:var(--text-faint); padding:26px 10px; font-size:.78rem;}
+
+  .status-form label{font-size:.7rem; font-weight:700; color:var(--text-soft); display:block; margin-bottom:4px; margin-top:10px;}
+  .status-form select,.status-form input,.status-form textarea{width:100%; padding:8px 9px; border:1px solid var(--border); border-radius:6px; font-size:.8rem; background:#fbfcfd;}
+  .track-list{margin-top:12px; display:flex; flex-direction:column;}
+  .track-item{display:flex; align-items:center; gap:10px; padding:7px 0; position:relative;}
+  .track-item .dot{width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:.62rem; color:#fff; font-weight:700; z-index:1;}
+  .track-item.done .dot{background:var(--success);}
+  .track-item.active .dot{background:var(--primary); box-shadow:0 0 0 3px var(--info-bg);}
+  .track-item.pending .dot{background:#D8DCE4; color:#9096A0;}
+  .track-item:not(:last-child)::before{content:''; position:absolute; left:8.5px; top:24px; width:1.5px; height:20px; background:var(--border);}
+  .track-item .t-name{font-size:.78rem; font-weight:600; flex:1;}
+  .track-item .t-time{font-size:.68rem; color:var(--text-soft); font-family:'JetBrains Mono',monospace;}
+
+  .side-card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); margin-bottom:14px; overflow:hidden;}
+  .side-card .panel-head{padding:11px 14px;} .side-card .panel-body{padding:12px 14px;}
+  .quick-action{width:100%; text-align:left; display:flex; align-items:center; gap:10px; padding:9px 3px; border-bottom:1px solid var(--border); font-size:.78rem; font-weight:600; color:var(--text); background:none; border-left:none; border-right:none; border-top:none;}
+  .quick-action:last-child{border-bottom:none;}
+  .quick-action .qa-icon{width:29px; height:29px; border-radius:7px; background:var(--info-bg); display:flex; align-items:center; justify-content:center; color:var(--primary); flex-shrink:0; font-size:.85rem;}
+  .quick-action:hover{color:var(--primary);}
+
+  .notice-item{padding:9px 0; border-bottom:1px solid var(--border); font-size:.76rem;}
+  .notice-item:last-child{border-bottom:none;}
+  .notice-item .n-date{color:var(--crimson); font-weight:700; font-size:.66rem; font-family:'JetBrains Mono',monospace;}
+  .notice-item .n-title{font-weight:600; margin-top:2px;}
+  .new-tag{background:var(--crimson); color:#fff; font-size:.58rem; padding:1px 6px; border-radius:9px; margin-left:5px; vertical-align:middle; font-weight:700;}
+
+  .form-item{display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); font-size:.76rem;}
+  .form-item:last-child{border-bottom:none;}
+  .form-item .f-name{font-weight:600; display:flex; align-items:center; gap:7px;}
+  .dl-btn{color:var(--primary); font-weight:700; font-size:.7rem; display:flex; align-items:center; gap:4px; background:none; border:none;}
+
+  .donut-wrap{display:flex; align-items:center; gap:14px;}
+  .donut{width:88px; height:88px; border-radius:50%; flex-shrink:0; position:relative;}
+  .donut::after{content:''; position:absolute; inset:18px; background:var(--card); border-radius:50%;}
+  .legend{font-size:.7rem; display:flex; flex-direction:column; gap:5px;}
+  .legend div{display:flex; align-items:center; gap:6px;}
+  .legend .sw{width:8px; height:8px; border-radius:2px;}
+
+  .emergency{background:linear-gradient(135deg,var(--crimson),#8a2130); color:#fff; border-radius:var(--radius); padding:14px; margin-bottom:14px;}
+  .emergency h4{font-size:.78rem; margin-bottom:6px; display:flex; align-items:center; gap:6px;}
+  .emergency .num{font-family:'JetBrains Mono',monospace; font-size:1.1rem; font-weight:700;}
+  .emergency p{font-size:.68rem; opacity:.9; margin-top:2px;}
+
+  .grievance-fab{position:fixed; right:20px; bottom:20px; background:var(--crimson); color:#fff; border:none; padding:12px 16px; border-radius:26px; font-size:.78rem; font-weight:700; box-shadow:0 6px 18px rgba(168,40,58,.35); display:flex; align-items:center; gap:7px; z-index:60;}
+
+  footer{background:linear-gradient(115deg,var(--gov-navy),var(--gov-blue)); color:#dbe6f4; margin-top:16px;}
+  .footer-top{display:grid; grid-template-columns:1.3fr 1fr 1.4fr 1fr; gap:30px; padding:32px 22px 26px; max-width:1500px; margin:0 auto;}
+  @media(max-width:900px){.footer-top{grid-template-columns:1fr 1fr;}}
+  .footer-col h5{color:#fff; font-size:.82rem; margin-bottom:12px; letter-spacing:.02em; position:relative; padding-bottom:8px;}
+  .footer-col h5::after{content:''; position:absolute; left:0; bottom:0; width:26px; height:2.5px; background:var(--gold);}
+  .footer-col a,.footer-col p{display:block; font-size:.73rem; color:#c7d8ec; margin-bottom:9px; line-height:1.6;}
+  .footer-col a:hover{color:#fff;}
+  .footer-emblem{display:flex; align-items:center; gap:10px; margin-bottom:12px;}
+  .footer-emblem .fe-text{font-size:.76rem; color:#fff; font-weight:700; line-height:1.5;}
+  .office-hrs{margin-bottom:14px;}
+  .office-hrs .oh-title{font-size:.7rem; color:#a9c2de; font-weight:700; margin-bottom:2px;}
+  .office-hrs .oh-time{font-size:.73rem; color:#fff; font-weight:600; display:flex; justify-content:space-between; max-width:230px;}
+  .link-cols{display:grid; grid-template-columns:1fr 1fr; gap:2px 16px;}
+  .link-cols a{display:flex; align-items:center; gap:6px;}
+  .link-cols a::before{content:'|'; color:var(--gold); font-weight:700;}
+  .footer-bottom{border-top:1px solid rgba(255,255,255,.15); padding:13px 22px; display:flex; justify-content:space-between; align-items:center; font-size:.68rem; color:#a9c2de; flex-wrap:wrap; gap:8px; max-width:1500px; margin:0 auto;}
+  .visitor-chip{background:rgba(0,0,0,.18); padding:3px 9px; border-radius:4px; font-family:'JetBrains Mono',monospace; color:#dbe6f4;}
+
+  /* ---------- modal ---------- */
+  .modal-overlay{position:fixed; inset:0; background:rgba(10,20,35,.5); display:none; align-items:center; justify-content:center; z-index:200; padding:16px;}
+  .modal-overlay.open{display:flex;}
+  .modal{background:#fff; border-radius:10px; width:100%; max-width:460px; max-height:88vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,.3);}
+  .modal-head{padding:15px 18px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between;}
+  .modal-head h3{font-size:.92rem; font-weight:700;}
+  .modal-close{background:none; border:none; font-size:1.1rem; color:var(--text-soft); line-height:1;}
+  .modal-body{padding:16px 18px;}
+  .modal-body label{font-size:.72rem; font-weight:700; color:var(--text-soft); display:block; margin:10px 0 4px;}
+  .modal-body label:first-child{margin-top:0;}
+  .modal-body input,.modal-body select,.modal-body textarea{width:100%; padding:9px 10px; border:1px solid var(--border); border-radius:7px; font-size:.82rem;}
+  .modal-foot{padding:14px 18px; border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:8px;}
+
+  .toast-wrap{position:fixed; bottom:20px; left:20px; z-index:300; display:flex; flex-direction:column; gap:8px;}
+  .toast{background:var(--primary-darker); color:#fff; padding:11px 16px; border-radius:8px; font-size:.78rem; box-shadow:0 8px 24px rgba(0,0,0,.25); display:flex; align-items:center; gap:8px; animation:toast-in .25s ease;}
+  .toast.success{background:var(--success);} .toast.warn{background:var(--warning);}
+  @keyframes toast-in{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+
+  #print-slip{display:none;}
+  @media print{
+    body *{visibility:hidden;}
+    #print-slip, #print-slip *{visibility:visible;}
+    #print-slip{display:block; position:fixed; top:20px; left:20px; right:20px;}
+  }
+  ::-webkit-scrollbar{height:8px; width:8px;}
+  ::-webkit-scrollbar-thumb{background:#c3ccd8; border-radius:8px;}
+
+    /* ---------- Hero / Intro ---------- */
+    .hero{display:flex; gap:18px; align-items:center; justify-content:space-between; background:linear-gradient(180deg, rgba(43,108,176,0.06), rgba(44,122,123,0.03)); border:1px solid var(--border); padding:18px; border-radius:12px; margin-bottom:14px;}
+    .hero-left{flex:1;}
+    .hero-title{font-family:'Noto Serif Devanagari',serif; font-size:1.28rem; color:var(--primary-darker); margin-bottom:6px;}
+    .hero-sub{color:var(--text-soft); font-size:.95rem; margin-bottom:12px;}
+    .hero-ctas{display:flex; gap:10px;}
+    .btn-outline{border:1.5px solid rgba(43,108,176,0.12); background:#fff; color:var(--primary-darker);}
+    .btn-primary{box-shadow:0 8px 24px rgba(43,108,176,0.12);} 
+    .hero-right{display:flex; gap:10px; align-items:center;}
+    .stat{background:var(--card); border:1px solid var(--border); border-radius:10px; padding:12px 14px; min-width:110px; text-align:center;}
+    .stat .lbl{font-size:.68rem; color:var(--text-soft); font-weight:700; text-transform:uppercase;}
+    .stat .val{font-family:'JetBrains Mono',monospace; font-size:1.4rem; font-weight:800; color:var(--primary-darker);}
+</style>
+
+<!-- MPH-like visual overrides: header, nav, hero, cards, ticker, footer -->
+<style>
+    /* Base adjustments to match MPH palette and spacing */
+    :root{ --mph-bg:#f5f8fb; --mph-card:#ffffff; --mph-header-grad:linear-gradient(90deg,var(--gov-navy) 0%,var(--gov-blue) 100%); --mph-accent:var(--gold); }
+    body{ background:var(--mph-bg); color:var(--text); }
+
+    /* Header */
+    .gov-header{ background:var(--mph-header-grad); padding:20px 28px; box-shadow:none; border-bottom:1px solid rgba(0,0,0,0.06); }
+    .brand-block{ gap:14px; }
+    .brand-block svg{ width:64px; height:64px; flex-shrink:0; }
+    .brand-text h1{ font-size:1.18rem; color:#fff; margin:0; }
+    .brand-text .kicker, .brand-text .ministry, .brand-text .sub{ color:rgba(255,255,255,0.9); }
+
+    /* Notice pill tweak for better contrast */
+    .notice-pill{ background:transparent; padding:8px 12px; }
+
+    /* Nav: white bar with strong colored underline like MPH */
+    .gov-nav-wrap{ background:#fff; border-bottom:6px solid var(--gov-blue); box-shadow:0 4px 20px rgba(16,52,96,0.04); }
+    .gov-nav{ padding-left:18px; }
+    .gov-nav button{ background:transparent; border:none; color:var(--gov-navy); padding:14px 16px; margin:0 4px; font-weight:700; font-size:.92rem; border-bottom:4px solid transparent; border-radius:6px 6px 0 0; }
+    .gov-nav button.active{ color:var(--gov-blue); border-bottom-color:var(--mph-accent); background:linear-gradient(180deg, rgba(49,130,206,0.03), transparent); }
+    .gov-nav button:hover{ background:rgba(49,130,206,0.03); color:var(--gov-blue); }
+
+    /* Breadcrumb */
+    .breadcrumb{ padding:10px 28px; background:transparent; color:#5b6b7a; }
+
+    /* Hero: white card with left blue accent and larger type */
+    .hero{ background:var(--mph-card); border:1px solid #e9f2fb; border-left:8px solid var(--gov-blue); padding:22px; border-radius:10px; }
+    .hero-title{ font-family:'Noto Serif Devanagari',serif; font-size:1.38rem; color:var(--gov-navy); margin-bottom:6px; }
+    .hero-sub{ color:#586a76; font-size:.95rem; }
+    .hero-ctas .btn{ min-width:140px; }
+
+    /* Cards & panels: flatter, crisp borders */
+    .panel, .side-card, .stat-card{ background:var(--mph-card); border:1px solid #eef7ff; border-radius:10px; box-shadow:0 6px 18px rgba(16,52,96,0.04); }
+    .panel-head{ padding:14px 16px; border-bottom:1px solid #f1f7fb; }
+
+    /* Quick actions */
+    .quick-action{ background:transparent; padding:10px; border-radius:8px; }
+    .qa-icon{ background:transparent; color:var(--gov-blue); }
+
+    /* Tables: modern compact style */
+    table{ background:var(--mph-card); }
+    thead th{ color:#6b7b88; font-size:.72rem; border-bottom:2px solid #eef7fb; }
+    tbody td{ background:var(--mph-card); }
+
+    /* Ticker animation refined */
+    @keyframes scroll-left{ 0%{ transform:translateX(0);} 100%{ transform:translateX(-50%);} }
+    .ticker-items{ padding-left:120%; display:inline-block; animation:scroll-left 26s linear infinite; }
+    .ticker-items:hover{ animation-play-state:paused; }
+    .ticker-items a{ color:#123b63; text-decoration:underline; margin-right:12px; }
+    .ticker-items .sep{ color:rgba(18,59,99,0.5); margin:0 8px; }
+
+    /* Footer: deeper navy band with lighter text */
+    footer.mh-footer{ background:linear-gradient(115deg,var(--gov-navy),var(--gov-blue)); color:#dbe6f4; padding-top:28px; }
+    .mh-footer-column h3, .mh-footer-title{ color:#fff; }
+
+    /* Language toggle visual polish */
+    .lang-toggle{ border-radius:6px; padding:6px 12px; border:1px solid rgba(16,52,96,0.08); background:#fff; color:var(--gov-blue); }
+
+    /* Responsive tweaks */
+    @media(max-width:980px){ .gov-nav button{ padding:10px 12px; font-size:.86rem; } .hero{ padding:16px; } }
+</style>
+
+</head>
+<body class="lang-ne">
+
+<a href="#main" class="skip-link"><span class="ne-only">मुख्य सामग्रीमा जानुहोस्</span><span class="en-only">Skip to Content</span></a>
+<div class="flag-line"><div class="c1"></div><div class="c2"></div></div>
+
+<!-- ============ HEADER ============ -->
+<header class="gov-header">
+  <div class="brand-block">
+    <svg viewBox="0 0 100 100" width="54" height="54">
+      <circle cx="50" cy="50" r="48" fill="#fff" stroke="#B8860B" stroke-width="2.5"/>
+      <circle cx="50" cy="50" r="44" fill="none" stroke="var(--crimson)" stroke-width="2"/>
+      <path d="M50 10 C34 18 22 20 22 20 C26 30 26 40 22 46 C30 44 38 46 42 52 C44 44 50 40 50 40 C50 40 56 44 58 52 C62 46 70 44 78 46 C74 40 74 30 78 20 C78 20 66 18 50 10 Z" fill="#2E7D46" opacity=".85"/>
+      <path d="M20 66 L32 42 L39 52 L50 28 L61 52 L68 42 L80 66 Z" fill="var(--gov-blue)"/>
+      <path d="M20 66 L32 46 L37 53 L44 66 Z" fill="#fff" opacity=".55"/>
+      <circle cx="38" cy="24" r="4" fill="#B8860B"/>
+      <path d="M60 20 a5 5 0 1 0 6 7 a6.5 6.5 0 1 1 -6 -7Z" fill="#B8860B"/>
+      <rect x="14" y="66" width="72" height="4" fill="var(--crimson)"/>
+    </svg>
+    <div class="brand-text">
+  
+  <!-- Government Line -->
+  <div class="kicker">
+    <span class="np">सुदुरपश्चिम प्रदेश सरकार</span>
+    <span class="en">Far Western Province Government</span>
+  </div>
+
+  <!-- Ministry / Province -->
+  <div class="ministry">
+    <span class="np">सामाजिक विकास मन्त्रालय</span>
+    <span class="en">Ministry of Social Development</span>
+  </div>
+
+  <!-- Hospital Name -->
+  <h1>
+    <span class="np">
+      महाकाली प्रादेशिक अस्पताल 
+      <small>-प्रयोगशाला व्यवस्थापन प्रणाली</small><br>
+    </span>
+    <span class="en">
+      Mahakali Provincial Hospital 
+      <small>-Laboratory Information Management System</small>
+    </span>
+  </h1>
+
+  <!-- Location -->
+  <div class="sub">
+    <span class="np">महेन्द्रनगर, कञ्चनपुर, सुदूरपश्चिम प्रदेश</span>
+    <span class="en">Mahendranagar, Kanchanpur, Sudurpashchim Province</span>
+  </div>
+
+</div>
+  </div>
+
+    <div class="notice-pill" role="region" aria-label="Important notices">
+        <a href="#notices" class="np-label" id="noticeLabel">
+            <strong><i class="fa-solid fa-bullhorn" aria-hidden="true"></i></strong>
+            <span class="ne-only">महत्त्वपूर्ण सूचना</span><span class="en-only">Important Notice</span>
+        </a>
+        <span class="np-div" aria-hidden="true"></span>
+        <div class="ticker-track" aria-live="polite">
+            <div id="tickerText" class="ticker-items" role="status"> <span class="ne-only">लोड हुँदैछ...</span><span class="en-only">Loading...</span></div>
+        </div>
+    </div>
+
+ <div class="header-right">
+
+  
+
+  <!-- Date & Time -->
+  <div class="date-block">
+    <div id="nepaliDate"></div>
+    <div id="englishDate"></div>
+  </div>
+
+</div>
+
+<script>
+function updateDateTime() {
+  const now = new Date();
+
+  // English Date (Nepal timezone)
+  const engOptions = {
+    timeZone: "Asia/Kathmandu",
+    weekday: "short",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  };
+
+  const engDate = new Intl.DateTimeFormat("en-US", engOptions).format(now);
+    document.getElementById("englishDate").innerHTML = `<span class="en-only">${engDate}</span>`;
+
+  // Nepali Date (simple BS approximation display style)
+  const nepDays = ["आइतबार","सोमबार","मंगलबार","बुधबार","बिहीबार","शुक्रबार","शनिबार"];
+  const nepMonths = ["बैशाख","जेठ","असार","श्रावण","भदौ","असोज","कार्तिक","मंसिर","पुष","माघ","फाल्गुण","चैत"];
+
+  const day = nepDays[now.getDay()];
+  const date = now.getDate();
+  const month = nepMonths[now.getMonth()];
+  const year = now.getFullYear() + 57; // AD → BS approx
+
+    document.getElementById("nepaliDate").innerHTML =
+        `<span class="ne-only">वि.सं. <b>${year} ${month} ${date}, ${day}</b></span>`;
+}
+
+// Update every second
+setInterval(updateDateTime, 1000);
+updateDateTime();
+</script>
+  </div>
+</header>
+
+<!-- ============ NAV ============ -->
+<div class="gov-nav-wrap">
+  <nav class="gov-nav" id="mainNav">
+    <button data-view="dashboard" class="active"><span class="ne-only"> ड्यासबोर्ड</span><span class="en-only">Dashboard</span></button>
+    <button data-view="registration"> <span class="ne-only">बिरामी दर्ता</span><span class="en-only">Registration</span></button>
+    <button data-view="orders"> <span class="ne-only">परीक्षण/आदेश</span><span class="en-only">Tests/Orders</span></button>
+    <button data-view="collection">  <span class="ne-only">नमूना संकलन</span><span class="en-only">Sample Collection</span></button>
+    <button data-view="reports"> <span class="ne-only">प्रतिवेदनहरू</span><span class="en-only">Reports</span></button>
+    <button data-view="users"> <span class="ne-only">प्रयोगकर्ता</span><span class="en-only">Users</span></button>
+    <button data-view="notices"> <span class="ne-only">सूचनाहरू</span><span class="en-only">Notices</span></button>
+    <button data-view="settings"> <span class="ne-only">सेटिङ</span><span class="en-only">Settings</span></button>
+  </nav>
+  <div class="nav-tools">
+    <div class="g-search">
+      <input id="globalSearch" placeholder="टोकन / बिरामी खोज्नुहोस्...">
+      <button id="qaSearchIcon" title="Search">🔍</button>
+    </div>
+   <!-- Font Awesome Icons -->
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+    /* Language Toggle */
+    .lang-toggle {
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        font-weight: 600;
+        padding: 6px 10px;
+        color: var(--text, #222);
+    }
+
+    /* Notification */
+    .bell-wrap {
+        position: relative;
+    }
+
+    .bell-btn {
+        position: relative;
+        background: var(--bg, #fff);
+        border: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 7px;
+        cursor: pointer;
+        color: var(--text, #222);
+        font-size: 16px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        transition: all 0.25s ease;
+    }
+
+    .bell-btn:hover {
+        background: var(--primary, #2563eb);
+        color: white;
+    }
+
+    /* Notification Red Dot */
+    .bell-dot {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        width: 6px;
+        height: 6px;
+        background: #ef4444;
+        border-radius: 50%;
+        border: 1px solid var(--bg, #fff);
+    }
+
+    /* Notification Dropdown */
+    .bell-drop {
+        position: absolute;
+        right: 0;
+        top: 42px;
+        width: 300px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        overflow: hidden;
+        z-index: 9999;
+    }
+
+    .bell-drop.hidden {
+        display: none;
+    }
+
+    .bd-head {
+        padding: 12px 15px;
+        font-weight: 700;
+        border-bottom: 1px solid #eee;
+    }
+
+    /* Social Icons */
+    .social-ic {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .social-ic a {
+        width: 32px;
+        height: 32px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        text-decoration: none;
+        color: var(--text, #222);
+        background: var(--bg, #fff);
+
+        border-radius: 7px;
+        font-size: 15px;
+
+        transition: all 0.25s ease;
+    }
+
+    .social-ic a:hover {
+        transform: translateY(-2px);
+        background: var(--primary, #2563eb);
+        color: white;
+    }
+
+    /* Individual Social Hover Colors */
+    .social-ic a.facebook:hover {
+        background: #1877f2;
+    }
+
+    .social-ic a.x-twitter:hover {
+        background: #000;
+    }
+
+    .social-ic a.email:hover {
+        background: #ea4335;
+    }
+</style>
+
+
+<!-- =============================== -->
+<!-- LANGUAGE TOGGLE -->
+<!-- =============================== -->
+
+<button class="lang-toggle" id="langToggle">
+    <span class="ne-only">NEP</span>
+    <span class="en-only">ENG</span>
+    <span style="opacity:.45">⌄</span>
+</button>
+
+
+<!-- =============================== -->
+<!-- NOTIFICATION BELL -->
+<!-- =============================== -->
+
+<div class="bell-wrap" id="bellWrap">
+
+    <button class="bell-btn" id="bellBtn" aria-label="Notifications">
+
+        <i class="fa-regular fa-bell"></i>
+
+        <span class="bell-dot"></span>
+
+    </button>
+
+
+    <div class="bell-drop hidden" id="bellDrop">
+
+        <div class="bd-head">
+
+            <span class="ne-only">
+                भर्खरका सूचनाहरू
+            </span>
+
+            <span class="en-only">
+                Recent Activity
+            </span>
+
+        </div>
+
+        <div id="bellList"></div>
+
+    </div>
+
+</div>
+
+
+<!-- =============================== -->
+<!-- SOCIAL MEDIA ICONS -->
+<!-- =============================== -->
+
+<div class="social-ic">
+
+    <!-- Facebook -->
+    <a href="#"
+       class="facebook"
+       title="Facebook"
+       aria-label="Facebook">
+
+        <i class="fa-brands fa-facebook-f"></i>
+
+    </a>
+
+
+    <!-- X / Twitter -->
+    <a href="#"
+       class="x-twitter"
+       title="Twitter/X"
+       aria-label="Twitter/X">
+
+        <i class="fa-brands fa-x-twitter"></i>
+
+    </a>
+
+
+    <!-- Email -->
+    <a href="mailto:"
+       class="email"
+       title="Email"
+       aria-label="Email">
+
+        <i class="fa-solid fa-envelope"></i>
+
+    </a>
+
+</div>
+
+
+<!-- =============================== -->
+<!-- NOTIFICATION JAVASCRIPT -->
+<!-- =============================== -->
+
+<script>
+
+    const bellBtn = document.getElementById("bellBtn");
+    const bellDrop = document.getElementById("bellDrop");
+
+    bellBtn.addEventListener("click", function (event) {
+
+        event.stopPropagation();
+
+        bellDrop.classList.toggle("hidden");
+
+    });
+
+
+    document.addEventListener("click", function (event) {
+
+        const bellWrap = document.getElementById("bellWrap");
+
+        if (!bellWrap.contains(event.target)) {
+
+            bellDrop.classList.add("hidden");
+
+        }
+
+    });
+
+</script>
+    </div>
+    <div class="profile-chip">
+      <div class="avatar">RS</div>
+      <div><div class="name">रमेश शर्मा</div><div class="role np">प्रयोगशाला प्राविधिक</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="breadcrumb"><span class="ne-only">गृहपृष्ठ</span><span class="en-only">Home</span> <span>›</span> <b id="breadcrumbCurrent">ड्यासबोर्ड</b></div>
+
+<!-- ============ MAIN LAYOUT ============ -->
+<div class="layout" id="main">
+    <div class="main-col" id="mainCol">
+        <section class="hero" aria-labelledby="heroTitle">
+            <div class="hero-left">
+                <h2 id="heroTitle" class="hero-title np">प्रयोगशाला ड्यासबोर्ड</h2>
+                <p class="hero-sub np">रोगी दर्ता, नमूना ट्र्याकिङ अनि रिपोर्टिङ एकै स्थानमा — छिटो र भरपर्दो।</p>
+                <div class="hero-ctas">
+                    <button class="btn btn-primary" id="newRegBtn"><span class="ne-only">नयाँ दर्ता</span><span class="en-only">New Registration</span></button>
+                    <button class="btn btn-outline" id="printTokenBtn"><span class="ne-only">टोकन प्रिन्ट</span><span class="en-only">Print Token</span></button>
+                </div>
+            </div>
+            <div class="hero-right">
+                <div class="stat">
+                    <div class="lbl"><span class="ne-only">आजका परीक्षण</span><span class="en-only">Tests Today</span></div>
+                    <div class="val" id="statTests">—</div>
+                </div>
+                <div class="stat">
+                    <div class="lbl"><span class="ne-only">प्रोसेसिङ</span><span class="en-only">Processing</span></div>
+                    <div class="val" id="statProcessing">—</div>
+                </div>
+            </div>
+        </section>
+    </div>
+  <div class="side-col">
+    <div class="emergency">
+      <h4> <span class="ne-only">आकस्मिक सम्पर्क</span><span class="en-only">Emergency</span></h4>
+      <div class="num">१०२ · ०९९-५२०१२३</div>
+      <p class="ne-only">२४ घण्टा एम्बुलेन्स तथा आकस्मिक सेवा उपलब्ध</p>
+      <p class="en-only">24-hour ambulance & emergency service available</p>
+    </div>
+   <!-- Font Awesome Icons -->
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+
+<!-- =============================== -->
+<!-- QUICK ACTIONS -->
+<!-- =============================== -->
+
+<div class="side-card">
+
+    <div class="panel-head">
+        <h3>
+            <i class="fa-solid fa-bolt"></i>
+
+            <span class="ne-only">
+                द्रुत कार्यहरू
+            </span>
+
+            <span class="en-only">
+                Quick Actions
+            </span>
+        </h3>
+    </div>
+
+
+    <div class="panel-body" style="padding-top:2px;">
+
+        <!-- Register New Patient -->
+        <button class="quick-action" id="qaRegister">
+
+            <div class="qa-icon">
+                <i class="fa-solid fa-user-plus"></i>
+            </div>
+
+            <span class="ne-only">
+                नयाँ बिरामी दर्ता गर्नुहोस्
+            </span>
+
+            <span class="en-only">
+                Register New Patient
+            </span>
+
+        </button>
+
+
+        <!-- Add New Test -->
+        <button class="quick-action" id="qaAddTest">
+
+            <div class="qa-icon">
+                <i class="fa-solid fa-flask"></i>
+            </div>
+
+            <span class="ne-only">
+                नयाँ परीक्षण थप्नुहोस्
+            </span>
+
+            <span class="en-only">
+                Add New Test
+            </span>
+
+        </button>
+
+
+        <!-- Print Token -->
+        <button class="quick-action" id="qaPrint">
+
+            <div class="qa-icon">
+                <i class="fa-solid fa-print"></i>
+            </div>
+
+            <span class="ne-only">
+                टोकन प्रिन्ट गर्नुहोस्
+            </span>
+
+            <span class="en-only">
+                Print Token
+            </span>
+
+        </button>
+
+
+        <!-- Search Patient -->
+        <button class="quick-action" id="qaSearch">
+
+            <div class="qa-icon">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+
+            <span class="ne-only">
+                बिरामी खोज्नुहोस्
+            </span>
+
+            <span class="en-only">
+                Search Patient
+            </span>
+
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- =============================== -->
+<!-- QUICK ACTION ICON CSS -->
+<!-- =============================== -->
+
+<style>
+
+    .panel-head h3 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .panel-head h3 > i {
+        font-size: 16px;
+    }
+
+    .quick-action {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        padding: 10px 12px;
+        margin-bottom: 6px;
+
+        border: none;
+        border-radius: 8px;
+
+        background: transparent;
+        cursor: pointer;
+
+        text-align: left;
+
+        transition:
+            background 0.2s ease,
+            transform 0.2s ease;
+    }
+
+
+    /* Icon Container */
+    .qa-icon {
+        width: 36px;
+        height: 36px;
+
+        min-width: 36px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 8px;
+
+        background: rgba(37, 99, 235, 0.10);
+
+        color: var(--primary, #2563eb);
+
+        font-size: 15px;
+
+        transition: all 0.2s ease;
+    }
+
+
+    /* Hover */
+    .quick-action:hover {
+        background: rgba(37, 99, 235, 0.07);
+        transform: translateX(3px);
+    }
+
+
+    .quick-action:hover .qa-icon {
+        background: var(--primary, #2563eb);
+        color: white;
+        transform: scale(1.05);
+    }
+
+
+    /* Text */
+    .quick-action span.ne-only,
+    .quick-action span.en-only {
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+</style>
+    </div>
+    <div class="side-card">
+      <div class="panel-head"><h3> <span class="ne-only">प्रयोगशाला लाइभ डिस्प्ले</span><span class="en-only">Live Queue Display</span></h3></div>
+      <div class="panel-body" style="background:linear-gradient(135deg, var(--primary), var(--primary-dark)); border-radius:8px; color:#fff; padding:12px; display:flex; flex-direction:column; gap:10px;">
+        <div>
+          <div style="font-size:.62rem; color:#a9c3d8; text-transform:uppercase; opacity:.8; margin-bottom:3px;">CURRENT TOKEN</div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:1.5rem; font-weight:700; color:#F0C24B;" id="sideQCurrent">—</div>
+          <div style="font-size:.75rem; color:#dbe4ee; margin-top:2px;" id="sideQName"></div>
+        </div>
+        <div style="border-top:1px solid rgba(255,255,255,.15); padding-top:10px;">
+          <div style="font-size:.62rem; color:#a9c3d8; text-transform:uppercase; opacity:.8; margin-bottom:3px;"><span class="ne-only">अनुमानित प्रतीक्षा</span><span class="en-only">Estimated Wait</span></div>
+          <div style="font-size:.95rem; font-weight:700; color:#F0C24B;"><span class="ne-only">३०–४० मिनेट</span><span class="en-only">30–40 min</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="side-card">
+      <div class="panel-head"><h3> <span class="ne-only">आजको सारांश</span><span class="en-only">Today's Summary</span></h3></div>
+      <div class="panel-body"><div class="donut-wrap"><div class="donut" id="donut"></div><div class="legend" id="legend"></div></div></div>
+    </div>
+    <div class="side-card">
+      <div class="panel-head"><h3> <span class="ne-only">सूचना पाटी</span><span class="en-only">Notice Board</span></h3></div>
+      <div class="panel-body" id="noticeBoardList"></div>
+    </div>
+    <div class="side-card">
+      <div class="panel-head"><h3> <span class="ne-only">डाउनलोड फारमहरू</span><span class="en-only">Forms</span></h3></div>
+      <div class="panel-body">
+        <div class="form-item"><span class="f-name"> <span class="ne-only">बिरामी दर्ता फारम</span><span class="en-only">Registration Form</span></span><button class="dl-btn" data-form="registration">PDF ⬇</button></div>
+        <div class="form-item"><span class="f-name"> <span class="ne-only">परीक्षण अनुरोध फारम</span><span class="en-only">Test Request Form</span></span><button class="dl-btn" data-form="test">PDF ⬇</button></div>
+        <div class="form-item"><span class="f-name"><span class="ne-only">समस्या रिपोर्ट फारम</span><span class="en-only">Issue Report Form</span></span><button class="dl-btn" data-form="issue">PDF ⬇</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button class="grievance-fab" id="grievanceFab">  <span class="ne-only">समस्या रिपोर्ट गर्नुहोस्</span><span class="en-only">Report an Issue</span></button>
+
+<script>
+    // Populate demo stats (replace with real data calls)
+    (function(){
+        const testsEl = document.getElementById('statTests');
+        const procEl = document.getElementById('statProcessing');
+        if(testsEl) testsEl.textContent = '124';
+        if(procEl) procEl.textContent = '18';
+
+        // Wire hero CTAs to quick actions
+        const newReg = document.getElementById('newRegBtn');
+        const printTok = document.getElementById('printTokenBtn');
+        const qaReg = document.getElementById('qaRegister');
+        const qaPrint = document.getElementById('qaPrint');
+        if(newReg && qaReg) newReg.addEventListener('click', ()=> qaReg.click());
+        if(printTok && qaPrint) printTok.addEventListener('click', ()=> qaPrint.click());
+    })();
+</script>
+
+<!-- ============ ACCESSIBILITY WIDGET (like mohp.gov.np) ============ -->
+<!-- ========================================================= -->
+<!-- ACCESSIBILITY WIDGET -->
+<!-- ========================================================= -->
+
+<!-- Font Awesome -->
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+
+<!-- Accessibility Floating Button -->
+<button
+    class="a11y-fab"
+    id="a11yFab"
+    title="Accessibility"
+    aria-label="Open Accessibility Options"
+    aria-expanded="false">
+
+    <i class="fa-solid fa-universal-access"></i>
+
+</button>
+
+
+<!-- Accessibility Panel -->
+<div
+    class="a11y-panel"
+    id="a11yPanel"
+    role="dialog"
+    aria-label="Accessibility Options">
+
+    <!-- Header -->
+    <div class="a11y-header">
+
+        <div class="a11y-title">
+
+            <div class="a11y-title-icon">
+                <i class="fa-solid fa-universal-access"></i>
+            </div>
+
+            <div>
+                <h4>
+                    <span class="ne-only">पहुँच विकल्पहरू</span>
+                    <span class="en-only">Accessibility Options</span>
+                </h4>
+
+                <small>
+                    <span class="ne-only">वेबसाइटलाई आफ्नो आवश्यकता अनुसार मिलाउनुहोस्</span>
+                    <span class="en-only">Customize your experience</span>
+                </small>
+            </div>
+
+        </div>
+
+
+        <button
+            class="a11y-close"
+            id="a11yClose"
+            title="Close"
+            aria-label="Close Accessibility Options">
+
+            <i class="fa-solid fa-xmark"></i>
+
+        </button>
+
+    </div>
+
+
+    <!-- Divider -->
+    <div class="a11y-divider"></div>
+
+
+    <!-- ===================================================== -->
+    <!-- FONT SIZE -->
+    <!-- ===================================================== -->
+
+    <div class="a11y-row">
+
+        <div class="a11y-label">
+
+            <div class="a11y-row-icon">
+                <i class="fa-solid fa-text-height"></i>
+            </div>
+
+            <div>
+                <strong>
+                    <span class="ne-only">फन्ट साइज</span>
+                    <span class="en-only">Font Size</span>
+                </strong>
+
+                <small>
+                    <span class="ne-only">अक्षरको आकार परिवर्तन गर्नुहोस्</span>
+                    <span class="en-only">Adjust text size</span>
+                </small>
+            </div>
+
+        </div>
+
+
+        <div class="font-ctrl">
+
+            <button
+                id="fontDec"
+                title="Decrease font"
+                aria-label="Decrease font size">
+
+                <i class="fa-solid fa-minus"></i>
+
+            </button>
+
+
+            <button
+                id="fontReset"
+                title="Reset font"
+                aria-label="Reset font size">
+
+                <span>A</span>
+
+            </button>
+
+
+            <button
+                id="fontInc"
+                title="Increase font"
+                aria-label="Increase font size">
+
+                <i class="fa-solid fa-plus"></i>
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- HIGH CONTRAST -->
+    <!-- ===================================================== -->
+
+    <div class="a11y-row">
+
+        <div class="a11y-label">
+
+            <div class="a11y-row-icon">
+                <i class="fa-solid fa-circle-half-stroke"></i>
+            </div>
+
+            <div>
+                <strong>
+                    <span class="ne-only">उच्च कन्ट्रास्ट</span>
+                    <span class="en-only">High Contrast</span>
+                </strong>
+
+                <small>
+                    <span class="ne-only">पढ्न सजिलो बनाउनुहोस्</span>
+                    <span class="en-only">Improve readability</span>
+                </small>
+            </div>
+
+        </div>
+
+
+        <button
+            class="a11y-toggle-btn"
+            id="contrastBtn"
+            aria-pressed="false">
+
+            <i class="fa-solid fa-circle-half-stroke"></i>
+
+            <span class="ne-only">सक्रिय गर्नुहोस्</span>
+            <span class="en-only">Enable</span>
+
+        </button>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- LANGUAGE -->
+    <!-- ===================================================== -->
+
+    <div class="a11y-row">
+
+        <div class="a11y-label">
+
+            <div class="a11y-row-icon">
+                <i class="fa-solid fa-language"></i>
+            </div>
+
+            <div>
+                <strong>
+                    <span class="ne-only">भाषा</span>
+                    <span class="en-only">Language</span>
+                </strong>
+
+                <small>
+                    <span class="ne-only">वेबसाइटको भाषा परिवर्तन गर्नुहोस्</span>
+                    <span class="en-only">Change website language</span>
+                </small>
+            </div>
+
+        </div>
+
+
+        <button
+            class="a11y-toggle-btn language-btn"
+            id="langToggle2">
+
+            <i class="fa-solid fa-globe"></i>
+
+            <span class="ne-only">EN</span>
+            <span class="en-only">नेपाली</span>
+
+        </button>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- QUICK LINKS -->
+    <!-- ===================================================== -->
+
+    <div class="a11y-links">
+
+        <a href="#" id="sitemapLink">
+
+            <i class="fa-solid fa-sitemap"></i>
+
+            <span class="ne-only">साइटम्याप</span>
+            <span class="en-only">Sitemap</span>
+
+            <i class="fa-solid fa-arrow-right"></i>
+
+        </a>
+
+
+        <a href="#" id="rtiLink">
+
+            <i class="fa-solid fa-file-shield"></i>
+
+            <span class="ne-only">सूचनाको हक</span>
+            <span class="en-only">RTI</span>
+
+            <i class="fa-solid fa-arrow-right"></i>
+
+        </a>
+
+    </div>
+
+
+    <!-- Footer -->
+    <div class="a11y-footer">
+
+        <i class="fa-solid fa-universal-access"></i>
+
+        <span>
+            <span class="ne-only">सबैका लागि पहुँचयोग्य</span>
+            <span class="en-only">Accessibility for everyone</span>
+        </span>
+
+    </div>
+
+</div>
+
+
+<!-- ========================================================= -->
+<!-- ACCESSIBILITY CSS -->
+<!-- ========================================================= -->
+
+<style>
+
+    /* ===================================================== */
+    /* FLOATING BUTTON */
+    /* ===================================================== */
+
+    .a11y-fab {
+
+        position: fixed;
+
+        right: 22px;
+        bottom: 22px;
+
+        width: 54px;
+        height: 54px;
+
+        border: none;
+        border-radius: 50%;
+
+        background: var(--gov-blue, #1456a0);
+        color: #fff;
+
+        font-size: 23px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        cursor: pointer;
+
+        z-index: 99999;
+
+        box-shadow:
+            0 8px 25px rgba(0,0,0,.22);
+
+        transition:
+            transform .25s ease,
+            box-shadow .25s ease,
+            background .25s ease;
+    }
+
+
+    .a11y-fab:hover {
+
+        transform: translateY(-4px) scale(1.05);
+
+        box-shadow:
+            0 12px 32px rgba(0,0,0,.28);
+
+    }
+
+
+    .a11y-fab:active {
+
+        transform: scale(.94);
+
+    }
+
+
+    /* Pulse Ring */
+
+    .a11y-fab::before {
+
+        content: "";
+
+        position: absolute;
+
+        inset: -5px;
+
+        border: 2px solid var(--gov-blue, #1456a0);
+
+        border-radius: 50%;
+
+        opacity: .35;
+
+        animation: a11yPulse 2.2s infinite;
+
+    }
+
+
+    @keyframes a11yPulse {
+
+        0% {
+            transform: scale(.9);
+            opacity: .45;
+        }
+
+        70% {
+            transform: scale(1.15);
+            opacity: 0;
+        }
+
+        100% {
+            transform: scale(1.15);
+            opacity: 0;
+        }
+
+    }
+
+
+    /* ===================================================== */
+    /* PANEL */
+    /* ===================================================== */
+
+    .a11y-panel {
+
+        position: fixed;
+
+        right: 22px;
+        bottom: 88px;
+
+        width: 370px;
+        max-width: calc(100vw - 30px);
+
+        background: var(--bg, #fff);
+
+        color: var(--text, #1f2937);
+
+        border: 1px solid rgba(0,0,0,.08);
+
+        border-radius: 18px;
+
+        box-shadow:
+            0 20px 55px rgba(0,0,0,.22);
+
+        overflow: hidden;
+
+        z-index: 99998;
+
+        opacity: 0;
+        visibility: hidden;
+
+        transform:
+            translateY(15px)
+            scale(.96);
+
+        transform-origin: bottom right;
+
+        transition:
+            opacity .25s ease,
+            transform .25s ease,
+            visibility .25s ease;
+    }
+
+
+    .a11y-panel.active {
+
+        opacity: 1;
+
+        visibility: visible;
+
+        transform:
+            translateY(0)
+            scale(1);
+
+    }
+
+
+    /* ===================================================== */
+    /* HEADER */
+    /* ===================================================== */
+
+    .a11y-header {
+
+        padding: 17px 18px;
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: space-between;
+
+        background:
+            linear-gradient(
+                135deg,
+                var(--gov-blue, #1456a0),
+                #1d72c8
+            );
+
+        color: white;
+
+    }
+
+
+    .a11y-title {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 12px;
+
+    }
+
+
+    .a11y-title-icon {
+
+        width: 42px;
+        height: 42px;
+
+        display: flex;
+
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 11px;
+
+        background: rgba(255,255,255,.16);
+
+        font-size: 21px;
+
+    }
+
+
+    .a11y-title h4 {
+
+        margin: 0 0 3px;
+
+        font-size: 16px;
+
+        font-weight: 700;
+
+    }
+
+
+    .a11y-title small {
+
+        display: block;
+
+        font-size: 11px;
+
+        opacity: .82;
+
+    }
+
+
+    .a11y-close {
+
+        width: 32px;
+        height: 32px;
+
+        border: none;
+
+        border-radius: 8px;
+
+        background: rgba(255,255,255,.12);
+
+        color: white;
+
+        cursor: pointer;
+
+        font-size: 14px;
+
+        transition: background .2s ease;
+
+    }
+
+
+    .a11y-close:hover {
+
+        background: rgba(255,255,255,.25);
+
+    }
+
+
+    /* ===================================================== */
+    /* DIVIDER */
+    /* ===================================================== */
+
+    .a11y-divider {
+
+        height: 1px;
+
+        background: rgba(0,0,0,.07);
+
+    }
+
+
+    /* ===================================================== */
+    /* ROW */
+    /* ===================================================== */
+
+    .a11y-row {
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: space-between;
+
+        gap: 15px;
+
+        padding: 14px 17px;
+
+        border-bottom: 1px solid rgba(0,0,0,.06);
+
+    }
+
+
+    .a11y-label {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 11px;
+
+        min-width: 0;
+
+    }
+
+
+    .a11y-row-icon {
+
+        width: 38px;
+        height: 38px;
+
+        min-width: 38px;
+
+        border-radius: 10px;
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        background: rgba(20,86,160,.09);
+
+        color: var(--gov-blue, #1456a0);
+
+        font-size: 15px;
+
+    }
+
+
+    .a11y-label strong {
+
+        display: block;
+
+        font-size: 13px;
+
+        margin-bottom: 2px;
+
+    }
+
+
+    .a11y-label small {
+
+        display: block;
+
+        font-size: 10px;
+
+        opacity: .58;
+
+    }
+
+
+    /* ===================================================== */
+    /* FONT CONTROLS */
+    /* ===================================================== */
+
+    .font-ctrl {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 3px;
+
+        padding: 3px;
+
+        border-radius: 9px;
+
+        background: rgba(0,0,0,.055);
+
+    }
+
+
+    .font-ctrl button {
+
+        width: 30px;
+        height: 30px;
+
+        border: none;
+
+        border-radius: 6px;
+
+        background: transparent;
+
+        color: var(--text, #222);
+
+        cursor: pointer;
+
+        font-weight: 700;
+
+        transition: all .2s ease;
+
+    }
+
+
+    .font-ctrl button:hover {
+
+        background: var(--gov-blue, #1456a0);
+
+        color: white;
+
+    }
+
+
+    #fontReset {
+
+        font-family: Georgia, serif;
+
+        font-size: 14px;
+
+    }
+
+
+    /* ===================================================== */
+    /* TOGGLE BUTTON */
+    /* ===================================================== */
+
+    .a11y-toggle-btn {
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        gap: 6px;
+
+        min-height: 32px;
+
+        padding: 6px 10px;
+
+        border: 1px solid rgba(20,86,160,.18);
+
+        border-radius: 8px;
+
+        background: rgba(20,86,160,.07);
+
+        color: var(--gov-blue, #1456a0);
+
+        font-size: 11px;
+
+        font-weight: 700;
+
+        cursor: pointer;
+
+        white-space: nowrap;
+
+        transition: all .2s ease;
+
+    }
+
+
+    .a11y-toggle-btn:hover {
+
+        background: var(--gov-blue, #1456a0);
+
+        color: white;
+
+        border-color: var(--gov-blue, #1456a0);
+
+    }
+
+
+    .a11y-toggle-btn.active {
+
+        background: #16a34a;
+
+        border-color: #16a34a;
+
+        color: white;
+
+    }
+
+
+    /* ===================================================== */
+    /* QUICK LINKS */
+    /* ===================================================== */
+
+    .a11y-links {
+
+        display: grid;
+
+        grid-template-columns: 1fr 1fr;
+
+        gap: 8px;
+
+        padding: 13px 17px;
+
+    }
+
+
+    .a11y-links a {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 7px;
+
+        padding: 10px;
+
+        border-radius: 9px;
+
+        background: rgba(20,86,160,.06);
+
+        color: var(--gov-blue, #1456a0);
+
+        text-decoration: none;
+
+        font-size: 11px;
+
+        font-weight: 700;
+
+        transition: all .2s ease;
+
+    }
+
+
+    .a11y-links a > i:first-child {
+
+        font-size: 13px;
+
+    }
+
+
+    .a11y-links a > i:last-child {
+
+        margin-left: auto;
+
+        font-size: 9px;
+
+        opacity: .55;
+
+    }
+
+
+    .a11y-links a:hover {
+
+        background: var(--gov-blue, #1456a0);
+
+        color: white;
+
+        transform: translateY(-2px);
+
+    }
+
+
+    /* ===================================================== */
+    /* FOOTER */
+    /* ===================================================== */
+
+    .a11y-footer {
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        gap: 7px;
+
+        padding: 10px;
+
+        background: rgba(0,0,0,.025);
+
+        font-size: 10px;
+
+        opacity: .6;
+
+    }
+
+
+    .a11y-footer i {
+
+        font-size: 13px;
+
+    }
+
+
+    /* ===================================================== */
+    /* MOBILE */
+    /* ===================================================== */
+
+    @media (max-width: 600px) {
+
+        .a11y-fab {
+
+            right: 15px;
+            bottom: 15px;
+
+            width: 50px;
+            height: 50px;
+
+        }
+
+
+        .a11y-panel {
+
+            right: 15px;
+            bottom: 78px;
+
+            width: calc(100vw - 30px);
+
+            border-radius: 15px;
+
+        }
+
+
+        .a11y-label small {
+
+            display: none;
+
+        }
+
+
+        .a11y-row {
+
+            padding: 12px;
+
+        }
+
+    }
+
+
+    /* ===================================================== */
+    /* REDUCED MOTION ACCESSIBILITY */
+    /* ===================================================== */
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .a11y-fab::before {
+
+            animation: none;
+
+        }
+
+        .a11y-panel,
+        .a11y-fab,
+        .a11y-toggle-btn,
+        .a11y-links a {
+
+            transition: none;
+
+        }
+
+    }
+
+</style>
+
+
+<!-- ========================================================= -->
+<!-- ACCESSIBILITY JAVASCRIPT -->
+<!-- ========================================================= -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const fab = document.getElementById("a11yFab");
+    const panel = document.getElementById("a11yPanel");
+    const closeBtn = document.getElementById("a11yClose");
+
+
+    /* ============================================= */
+    /* OPEN / CLOSE PANEL */
+    /* ============================================= */
+
+    function openAccessibility() {
+
+        panel.classList.add("active");
+
+        fab.setAttribute("aria-expanded", "true");
+
+    }
+
+
+    function closeAccessibility() {
+
+        panel.classList.remove("active");
+
+        fab.setAttribute("aria-expanded", "false");
+
+    }
+
+
+    fab.addEventListener("click", function () {
+
+        if (panel.classList.contains("active")) {
+
+            closeAccessibility();
+
+        } else {
+
+            openAccessibility();
+
+        }
+
+    });
+
+
+    closeBtn.addEventListener("click", function () {
+
+        closeAccessibility();
+
+    });
+
+
+    /* Close when clicking outside */
+
+    document.addEventListener("click", function (event) {
+
+        if (
+            panel.classList.contains("active") &&
+            !panel.contains(event.target) &&
+            !fab.contains(event.target)
+        ) {
+
+            closeAccessibility();
+
+        }
+
+    });
+
+
+    /* Close with Escape */
+
+    document.addEventListener("keydown", function (event) {
+
+        if (event.key === "Escape") {
+
+            closeAccessibility();
+
+        }
+
+    });
+
+
+    /* ============================================= */
+    /* FONT SIZE */
+    /* ============================================= */
+
+    const fontDec = document.getElementById("fontDec");
+    const fontReset = document.getElementById("fontReset");
+    const fontInc = document.getElementById("fontInc");
+
+
+    let fontScale =
+        parseFloat(localStorage.getItem("a11yFontScale")) || 1;
+
+
+    function applyFontScale() {
+
+        document.documentElement.style.setProperty(
+            "--a11y-font-scale",
+            fontScale
+        );
+
+        document.body.style.fontSize =
+            (fontScale * 100) + "%";
+
+    }
+
+
+    fontDec.addEventListener("click", function () {
+
+        if (fontScale > 0.85) {
+
+            fontScale -= 0.05;
+
+            localStorage.setItem(
+                "a11yFontScale",
+                fontScale
+            );
+
+            applyFontScale();
+
+        }
+
+    });
+
+
+    fontInc.addEventListener("click", function () {
+
+        if (fontScale < 1.25) {
+
+            fontScale += 0.05;
+
+            localStorage.setItem(
+                "a11yFontScale",
+                fontScale
+            );
+
+            applyFontScale();
+
+        }
+
+    });
+
+
+    fontReset.addEventListener("click", function () {
+
+        fontScale = 1;
+
+        localStorage.setItem(
+            "a11yFontScale",
+            fontScale
+        );
+
+        applyFontScale();
+
+    });
+
+
+    applyFontScale();
+
+
+    /* ============================================= */
+    /* HIGH CONTRAST */
+    /* ============================================= */
+
+    const contrastBtn =
+        document.getElementById("contrastBtn");
+
+
+    const contrastEnabled =
+        localStorage.getItem("a11yContrast") === "true";
+
+
+    function applyContrast(enabled) {
+
+        document.body.classList.toggle(
+            "high-contrast",
+            enabled
+        );
+
+        contrastBtn.classList.toggle(
+            "active",
+            enabled
+        );
+
+        contrastBtn.setAttribute(
+            "aria-pressed",
+            enabled
+        );
+
+
+        const neText =
+            contrastBtn.querySelector(".ne-only");
+
+        const enText =
+            contrastBtn.querySelector(".en-only");
+
+
+        if (enabled) {
+
+            if (neText) neText.textContent = "निष्क्रिय गर्नुहोस्";
+
+            if (enText) enText.textContent = "Disable";
+
+        } else {
+
+            if (neText) neText.textContent = "सक्रिय गर्नुहोस्";
+
+            if (enText) enText.textContent = "Enable";
+
+        }
+
+
+        localStorage.setItem(
+            "a11yContrast",
+            enabled
+        );
+
+    }
+
+
+    contrastBtn.addEventListener("click", function () {
+
+        const enabled =
+            !document.body.classList.contains("high-contrast");
+
+        applyContrast(enabled);
+
+    });
+
+
+    applyContrast(contrastEnabled);
+
+
+    /* ============================================= */
+    /* KEYBOARD SHORTCUT */
+    /* ============================================= */
+
+    document.addEventListener("keydown", function (event) {
+
+        /*
+         Alt + A opens accessibility panel
+        */
+
+        if (
+            event.altKey &&
+            event.key.toLowerCase() === "a"
+        ) {
+
+            event.preventDefault();
+
+            openAccessibility();
+
+        }
+
+    });
+
+});
+
+</script>
+
+
+<!-- ========================================================= -->
+<!-- HIGH CONTRAST MODE -->
+<!-- ========================================================= -->
+
+<style>
+
+    body.high-contrast {
+
+        background: #000 !important;
+
+        color: #fff !important;
+
+    }
+
+
+    body.high-contrast * {
+
+        border-color: #fff !important;
+
+    }
+
+
+    body.high-contrast a {
+
+        color: #ffff00 !important;
+
+    }
+
+
+    body.high-contrast button {
+
+        background: #000 !important;
+
+        color: #fff !important;
+
+        border: 2px solid #fff !important;
+
+    }
+
+
+    body.high-contrast .a11y-panel {
+
+        background: #000 !important;
+
+        color: #fff !important;
+
+    }
+
+
+    body.high-contrast .a11y-header {
+
+        background: #000 !important;
+
+        color: #fff !important;
+
+    }
+
+
+    body.high-contrast .a11y-row-icon {
+
+        background: #000 !important;
+
+        color: #ffff00 !important;
+
+    }
+
+</style>
+<!-- =========================================================
+     MAHAKALI PROVINCIAL HOSPITAL
+     RESPONSIVE GOVERNMENT HEALTH PORTAL FOOTER
+========================================================= -->
+
+<div class="gov-color-line">
+    <span class="gov-red"></span>
+    <span class="gov-blue"></span>
+    <span class="gov-green"></span>
+</div>
+
+<footer class="mh-footer">
+
+    <!-- =====================================================
+         MAIN FOOTER
+    ====================================================== -->
+
+    <div class="mh-footer-container">
+
+        <!-- =================================================
+             HOSPITAL INFORMATION
+        ================================================== -->
+
+        <section class="mh-footer-column mh-about">
+
+            <div class="mh-brand">
+
+                <div class="mh-emblem">
+
+                    <svg viewBox="0 0 100 100"
+                         aria-label="Hospital emblem">
+
+                        <circle
+                            cx="50"
+                            cy="50"
+                            r="47"
+                            fill="#ffffff"
+                            stroke="#c6a24a"
+                            stroke-width="3"/>
+
+                        <!-- Mountain -->
+
+                        <path
+                            d="M18 69 L31 45 L39 54 L50 30
+                               L61 54 L69 45 L82 69 Z"
+                            fill="#155b89"/>
+
+                        <!-- Medical Cross -->
+
+                        <rect
+                            x="45"
+                            y="39"
+                            width="10"
+                            height="24"
+                            rx="2"
+                            fill="#159b91"/>
+
+                        <rect
+                            x="38"
+                            y="46"
+                            width="24"
+                            height="10"
+                            rx="2"
+                            fill="#159b91"/>
+
+                        <!-- Red line -->
+
+                        <rect
+                            x="14"
+                            y="69"
+                            width="72"
+                            height="4"
+                            fill="#c8102e"/>
+
+                    </svg>
+
+                </div>
+
+
+                <div class="mh-brand-text">
+
+                    <div class="mh-province ne-only">
+                        सुदूरपश्चिम प्रदेश सरकार
+                    </div>
+
+                    <div class="mh-province en-only">
+                        Government of Sudurpashchim Province
+                    </div>
+
+                    <h2 class="mh-hospital-name ne-only">
+                        महाकाली प्रादेशिक अस्पताल
+                    </h2>
+
+                    <h2 class="mh-hospital-name en-only">
+                        Mahakali Provincial Hospital
+                    </h2>
+
+                    <div class="mh-ministry ne-only">
+                        स्वास्थ्य तथा जनसंख्या मन्त्रालय
+                    </div>
+
+                    <div class="mh-ministry en-only">
+                        Ministry of Health and Population
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <p class="mh-description ne-only">
+                नागरिकलाई गुणस्तरीय, सुरक्षित, पहुँचयोग्य र भरपर्दो
+                स्वास्थ्य सेवा प्रदान गर्ने सरकारी प्रादेशिक अस्पताल।
+            </p>
+
+            <p class="mh-description en-only">
+                A government provincial hospital providing quality,
+                safe, accessible and reliable healthcare services
+                to all citizens.
+            </p>
+
+
+            <div class="mh-location">
+
+                <span class="mh-location-icon">
+                    <i class="fa-solid fa-location-dot"></i>
+                </span>
+
+                <span class="ne-only">
+                    महेन्द्रनगर, कञ्चनपुर, सुदूरपश्चिम प्रदेश, नेपाल
+                </span>
+
+                <span class="en-only">
+                    Mahendranagar, Kanchanpur,
+                    Sudurpashchim Province, Nepal
+                </span>
+
+            </div>
+
+
+            <div class="mh-online">
+
+                <span class="mh-online-dot"></span>
+
+                <span class="ne-only">
+                    डिजिटल स्वास्थ्य पोर्टल सञ्चालनमा
+                </span>
+
+                <span class="en-only">
+                    Digital Health Portal Online
+                </span>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             OFFICE HOURS
+        ================================================== -->
+
+        <section class="mh-footer-column">
+
+            <h3 class="mh-footer-title">
+
+                <span class="mh-title-icon">
+                    <i class="fa-regular fa-clock"></i>
+                </span>
+
+                <span class="ne-only">
+                    कार्यालय समय
+                </span>
+
+                <span class="en-only">
+                    Office Hours
+                </span>
+
+            </h3>
+
+
+            <div class="mh-hours-card">
+
+                <div class="mh-hours-top">
+
+                    <div class="mh-season winter">
+
+                        <i class="fa-solid fa-snowflake"></i>
+
+                    </div>
+
+                    <div>
+
+                        <strong class="ne-only">
+                            जाडो
+                        </strong>
+
+                        <strong class="en-only">
+                            Winter
+                        </strong>
+
+                        <small class="ne-only">
+                            कार्तिक १६ – माघ १५
+                        </small>
+
+                        <small class="en-only">
+                            Mid-November – Late January
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <div class="mh-hours-bottom">
+
+                    <span class="ne-only">
+                        आइतबार – शुक्रबार
+                    </span>
+
+                    <span class="en-only">
+                        Sunday – Friday
+                    </span>
+
+                    <b>
+                        १०:०० – १६:००
+                    </b>
+
+                </div>
+
+            </div>
+
+
+            <div class="mh-hours-card">
+
+                <div class="mh-hours-top">
+
+                    <div class="mh-season summer">
+
+                        <i class="fa-solid fa-sun"></i>
+
+                    </div>
+
+                    <div>
+
+                        <strong class="ne-only">
+                            गर्मी
+                        </strong>
+
+                        <strong class="en-only">
+                            Summer
+                        </strong>
+
+                        <small class="ne-only">
+                            माघ १६ – कार्तिक १५
+                        </small>
+
+                        <small class="en-only">
+                            Late January – Mid-November
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <div class="mh-hours-bottom">
+
+                    <span class="ne-only">
+                        आइतबार – शुक्रबार
+                    </span>
+
+                    <span class="en-only">
+                        Sunday – Friday
+                    </span>
+
+                    <b>
+                        १०:०० – १७:००
+                    </b>
+
+                </div>
+
+            </div>
+
+
+            <!-- 24 HOUR -->
+
+            <div class="mh-24hour">
+
+                <div class="mh-24-icon">
+
+                    <i class="fa-solid fa-clock"></i>
+
+                </div>
+
+                <div>
+
+                    <strong class="ne-only">
+                        २४ घण्टा सेवा
+                    </strong>
+
+                    <strong class="en-only">
+                        24-Hour Service
+                    </strong>
+
+                    <span class="ne-only">
+                        आकस्मिक तथा प्रयोगशाला सेवा
+                    </span>
+
+                    <span class="en-only">
+                        Emergency & Laboratory Services
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             IMPORTANT SERVICES
+        ================================================== -->
+
+        <section class="mh-footer-column">
+
+            <h3 class="mh-footer-title">
+
+                <span class="mh-title-icon">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                </span>
+
+                <span class="ne-only">
+                    नागरिक सेवाहरू
+                </span>
+
+                <span class="en-only">
+                    Citizen Services
+                </span>
+
+            </h3>
+
+
+            <nav class="mh-footer-links">
+
+                <a href="#" data-view="dashboard">
+
+                    <span class="mh-link-icon">
+                        <i class="fa-solid fa-house"></i>
+                    </span>
+
+                    <span class="ne-only">
+                        ड्यासबोर्ड
+                    </span>
+
+                    <span class="en-only">
+                        Dashboard
+                    </span>
+
+                </a>
+
+
+                <a href="#" data-view="reports">
+
+                    <span class="mh-link-icon">
+                        <i class="fa-solid fa-file-medical"></i>
+                    </span>
+
+                    <span class="ne-only">
+                        प्रतिवेदन डाउनलोड
+                    </span>
+
+                    <span class="en-only">
+                        Download Reports
+                    </span>
+
+                </a>
+
+
+                <a href="#" data-view="orders">
+
+                    <span class="mh-link-icon">
+                        <i class="fa-solid fa-flask"></i>
+                    </span>
+
+                    <span class="ne-only">
+                        परीक्षण सूची
+                    </span>
+
+                    <span class="en-only">
+                        Laboratory Tests
+                    </span>
+
+                </a>
+
+
+                <a href="#">
+
+                    <span class="mh-link-icon">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </span>
+
+                    <span class="ne-only">
+                        अपोइन्टमेन्ट
+                    </span>
+
+                    <span class="en-only">
+                        Appointment
+                    </span>
+
+                </a>
+
+
+                <a href="#" id="grievanceLink">
+
+                    <span class="mh-link-icon">
+                        <i class="fa-solid fa-comments"></i>
+                    </span>
+
+                    <span class="ne-only">
+                        समस्या रिपोर्ट
+                    </span>
+
+                    <span class="en-only">
+                        Issue Reporting
+                    </span>
+
+                </a>
+
+
+                <a href="#" id="rtiLink2">
+
+                    <span class="mh-link-icon">
+                        <i class="fa-solid fa-circle-info"></i>
+                    </span>
+
+                    <span class="ne-only">
+                        सूचनाको हक
+                    </span>
+
+                    <span class="en-only">
+                        Right to Information
+                    </span>
+
+                </a>
+
+            </nav>
+
+        </section>
+
+
+        <!-- =================================================
+             CONTACT
+        ================================================== -->
+
+        <section class="mh-footer-column">
+
+            <h3 class="mh-footer-title">
+
+                <span class="mh-title-icon">
+                    <i class="fa-solid fa-headset"></i>
+                </span>
+
+                <span class="ne-only">
+                    सम्पर्क तथा सहायता
+                </span>
+
+                <span class="en-only">
+                    Contact & Support
+                </span>
+
+            </h3>
+
+
+            <!-- PHONE -->
+
+            <div class="mh-contact">
+
+                <div class="mh-contact-icon">
+
+                    <i class="fa-solid fa-phone"></i>
+
+                </div>
+
+                <div>
+
+                    <small class="ne-only">
+                        अस्पताल फोन
+                    </small>
+
+                    <small class="en-only">
+                        Hospital Phone
+                    </small>
+
+                    <strong>
+                        ०९९-५२०१२३
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- EMAIL -->
+
+            <div class="mh-contact">
+
+                <div class="mh-contact-icon">
+
+                    <i class="fa-solid fa-envelope"></i>
+
+                </div>
+
+                <div>
+
+                    <small class="ne-only">
+                        इमेल
+                    </small>
+
+                    <small class="en-only">
+                        Email
+                    </small>
+
+                    <strong>
+                        info@mahakalihospital.gov.np
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- EMERGENCY -->
+
+            <div class="mh-emergency">
+
+                <div class="mh-emergency-icon">
+
+                    <i class="fa-solid fa-truck-medical"></i>
+
+                </div>
+
+                <div class="mh-emergency-info">
+
+                    <span class="ne-only">
+                        आकस्मिक सेवा
+                    </span>
+
+                    <span class="en-only">
+                        Emergency Service
+                    </span>
+
+                    <strong>
+                        १०२
+                    </strong>
+
+                </div>
+
+                <a href="tel:102"
+                   aria-label="Call Emergency">
+
+                    <i class="fa-solid fa-phone"></i>
+
+                </a>
+
+            </div>
+
+
+            <!-- SOCIAL -->
+
+            <div class="mh-connect">
+
+                <span class="ne-only">
+                    हामीसँग जोडिनुहोस्
+                </span>
+
+                <span class="en-only">
+                    Connect With Us
+                </span>
+
+            </div>
+
+
+            <div class="mh-social">
+
+                <a href="#"
+                   title="Facebook"
+                   aria-label="Facebook">
+
+                    <i class="fa-brands fa-facebook-f"></i>
+
+                </a>
+
+                <a href="#"
+                   title="X"
+                   aria-label="X">
+
+                    <i class="fa-brands fa-x-twitter"></i>
+
+                </a>
+
+                <a href="mailto:info@mahakalihospital.gov.np"
+                   title="Email"
+                   aria-label="Email">
+
+                    <i class="fa-solid fa-envelope"></i>
+
+                </a>
+
+                <a href="#"
+                   title="Website"
+                   aria-label="Website">
+
+                    <i class="fa-solid fa-globe"></i>
+
+                </a>
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <!-- =====================================================
+         SERVICE INFORMATION BAR
+    ====================================================== -->
+
+    <div class="mh-service-bar">
+
+        <div class="mh-service-container">
+
+
+            <div class="mh-service-item">
+
+                <div class="mh-service-icon blue">
+
+                    <i class="fa-solid fa-shield-heart"></i>
+
+                </div>
+
+                <div>
+
+                    <strong class="ne-only">
+                        सुरक्षित स्वास्थ्य सेवा
+                    </strong>
+
+                    <strong class="en-only">
+                        Safe Healthcare
+                    </strong>
+
+                    <span class="ne-only">
+                        नागरिकको स्वास्थ्य प्राथमिकता
+                    </span>
+
+                    <span class="en-only">
+                        Citizen health is our priority
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="mh-service-item">
+
+                <div class="mh-service-icon teal">
+
+                    <i class="fa-solid fa-universal-access"></i>
+
+                </div>
+
+                <div>
+
+                    <strong class="ne-only">
+                        सबैका लागि पहुँचयोग्य
+                    </strong>
+
+                    <strong class="en-only">
+                        Accessible to Everyone
+                    </strong>
+
+                    <span class="ne-only">
+                        नागरिकमैत्री डिजिटल सेवा
+                    </span>
+
+                    <span class="en-only">
+                        Citizen-friendly digital service
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="mh-service-item">
+
+                <div class="mh-service-icon green">
+
+                    <i class="fa-solid fa-user-shield"></i>
+
+                </div>
+
+                <div>
+
+                    <strong class="ne-only">
+                        सुरक्षित जानकारी
+                    </strong>
+
+                    <strong class="en-only">
+                        Secure Information
+                    </strong>
+
+                    <span class="ne-only">
+                        तपाईंको जानकारी सुरक्षित
+                    </span>
+
+                    <span class="en-only">
+                        Your information is protected
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="mh-system-status">
+
+                <span></span>
+
+                <strong class="ne-only">
+                    प्रणाली सञ्चालनमा
+                </strong>
+
+                <strong class="en-only">
+                    System Online
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         COPYRIGHT
+    ====================================================== -->
+
+    <div class="mh-bottom">
+
+        <div class="mh-copyright">
+
+            <span>
+                © २०८१ महाकाली प्रादेशिक अस्पताल
+            </span>
+
+            <span class="mh-separator">
+                |
+            </span>
+
+            <span class="ne-only">
+                सर्वाधिकार सुरक्षित
+            </span>
+
+            <span class="en-only">
+                All Rights Reserved
+            </span>
+
+        </div>
+
+
+        <div class="mh-meta">
+
+            <span class="mh-visitors"
+                  id="visitorCount">
+
+                <i class="fa-solid fa-users"></i>
+
+                <span class="ne-only">
+                    भ्रमणकर्ता: १२,४८,३०६
+                </span>
+
+                <span class="en-only">
+                    Visitors: 1,248,306
+                </span>
+
+            </span>
+
+
+            <span>
+
+                <i class="fa-regular fa-calendar"></i>
+
+                <span class="ne-only">
+                    अन्तिम अद्यावधिक: २०८१/०५/२४
+                </span>
+
+                <span class="en-only">
+                    Last Updated: 2081/05/24
+                </span>
+
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         LEGAL LINKS
+    ====================================================== -->
+
+    <div class="mh-legal">
+
+        <a href="#">
+
+            <span class="ne-only">
+                गोपनीयता नीति
+            </span>
+
+            <span class="en-only">
+                Privacy Policy
+            </span>
+
+        </a>
+
+        <span>•</span>
+
+        <a href="#">
+
+            <span class="ne-only">
+                प्रयोगका सर्तहरू
+            </span>
+
+            <span class="en-only">
+                Terms of Use
+            </span>
+
+        </a>
+
+        <span>•</span>
+
+        <a href="#">
+
+            <span class="ne-only">
+                साइटम्याप
+            </span>
+
+            <span class="en-only">
+                Sitemap
+            </span>
+
+        </a>
+
+        <span>•</span>
+
+        <a href="#">
+
+            <span class="ne-only">
+                पहुँचयोग्यता
+            </span>
+
+            <span class="en-only">
+                Accessibility
+            </span>
+
+        </a>
+
+    </div>
+
+</footer>
+
+
+<!-- =========================================================
+     FONT AWESOME
+========================================================= -->
+
+<link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+
+<!-- =========================================================
+     RESPONSIVE FOOTER CSS
+========================================================= -->
+
+<style>
+
+/* =========================================================
+   COLOR SYSTEM
+========================================================= */
+
+.mh-footer {
+
+    --blue: #155b89;
+    --blue-dark: #10496f;
+    --blue-soft: #edf6fb;
+
+    --teal: #159b91;
+    --teal-soft: #eaf8f6;
+
+    --green: #29955c;
+    --green-soft: #edf8f1;
+
+    --red: #c8102e;
+    --red-soft: #fff2f4;
+
+    --gold: #c6a24a;
+
+    --text: #203d4e;
+    --text-soft: #526c79;
+    --muted: #738893;
+
+    --border: #dce8ed;
+
+    --background: #f8fbfc;
+
+    background: var(--background);
+
+    color: var(--text);
+
+    font-family:
+        "Noto Sans Devanagari",
+        "Noto Sans",
+        Arial,
+        sans-serif;
+
+    font-size: 16px;
+
+    line-height: 1.6;
+
+}
+
+
+/* =========================================================
+   FLAG
+========================================================= */
+
+.gov-color-line {
+
+    height: 5px;
+
+    display: flex;
+
+    width: 100%;
+
+}
+
+.gov-color-line span {
+
+    flex: 1;
+
+}
+
+.gov-red {
+
+    background: #c8102e;
+
+}
+
+.gov-blue {
+
+    background: #003893;
+
+}
+
+.gov-green {
+
+    background: #16834a;
+
+}
+
+
+/* =========================================================
+   MAIN CONTAINER
+========================================================= */
+
+.mh-footer-container {
+
+    width: min(1440px, 100%);
+
+    margin: 0 auto;
+
+    padding: 55px 45px 50px;
+
+    display: grid;
+
+    grid-template-columns:
+        1.35fr
+        1fr
+        1fr
+        1fr;
+
+    gap: 48px;
+
+    box-sizing: border-box;
+
+}
+
+
+/* =========================================================
+   BRAND
+========================================================= */
+
+.mh-brand {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 18px;
+
+    margin-bottom: 22px;
+
+}
+
+
+.mh-emblem {
+
+    width: 70px;
+
+    height: 70px;
+
+    min-width: 70px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    background: #ffffff;
+
+    border: 1px solid var(--border);
+
+    border-radius: 50%;
+
+    box-shadow:
+        0 5px 18px rgba(21,91,137,.08);
+
+}
+
+
+.mh-emblem svg {
+
+    width: 58px;
+
+    height: 58px;
+
+}
+
+
+.mh-province {
+
+    color: var(--blue);
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+}
+
+
+.mh-hospital-name {
+
+    margin: 2px 0 4px;
+
+    color: var(--text);
+
+    font-size: 22px;
+
+    line-height: 1.3;
+
+    font-weight: 800;
+
+}
+
+
+.mh-ministry {
+
+    color: var(--muted);
+
+    font-size: 13px;
+
+}
+
+
+/* =========================================================
+   DESCRIPTION
+========================================================= */
+
+.mh-description {
+
+    max-width: 440px;
+
+    margin: 0 0 20px;
+
+    color: var(--text-soft);
+
+    font-size: 15px;
+
+    line-height: 1.85;
+
+}
+
+
+/* =========================================================
+   LOCATION
+========================================================= */
+
+.mh-location {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 10px;
+
+    color: var(--text-soft);
+
+    font-size: 14px;
+
+    line-height: 1.6;
+
+}
+
+
+.mh-location-icon {
+
+    color: var(--red);
+
+    margin-top: 2px;
+
+}
+
+
+/* =========================================================
+   ONLINE STATUS
+========================================================= */
+
+.mh-online {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 9px;
+
+    margin-top: 18px;
+
+    padding: 8px 13px;
+
+    border-radius: 30px;
+
+    background: var(--green-soft);
+
+    border: 1px solid #cce8d6;
+
+    color: #26774b;
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+}
+
+
+.mh-online-dot {
+
+    width: 9px;
+
+    height: 9px;
+
+    border-radius: 50%;
+
+    background: #2daa62;
+
+    box-shadow:
+        0 0 0 4px rgba(45,170,98,.12);
+
+}
+
+
+/* =========================================================
+   HEADINGS
+========================================================= */
+
+.mh-footer-title {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    margin: 0 0 20px;
+
+    padding-bottom: 13px;
+
+    color: var(--text);
+
+    font-size: 18px;
+
+    font-weight: 800;
+
+    border-bottom: 1px solid var(--border);
+
+}
+
+
+.mh-title-icon {
+
+    color: var(--blue);
+
+    font-size: 17px;
+
+}
+
+
+/* =========================================================
+   HOURS
+========================================================= */
+
+.mh-hours-card {
+
+    padding: 15px;
+
+    margin-bottom: 12px;
+
+    background: #ffffff;
+
+    border: 1px solid var(--border);
+
+    border-radius: 11px;
+
+    transition: all .2s ease;
+
+}
+
+
+.mh-hours-card:hover {
+
+    border-color: #b8d7e5;
+
+    box-shadow:
+        0 6px 20px rgba(21,91,137,.08);
+
+    transform: translateY(-2px);
+
+}
+
+
+.mh-hours-top {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+}
+
+
+.mh-season {
+
+    width: 40px;
+
+    height: 40px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border-radius: 10px;
+
+}
+
+
+.mh-season.winter {
+
+    color: #397da7;
+
+    background: #edf7fc;
+
+}
+
+
+.mh-season.summer {
+
+    color: #d28a22;
+
+    background: #fff6e8;
+
+}
+
+
+.mh-hours-top strong {
+
+    display: block;
+
+    color: var(--text);
+
+    font-size: 15px;
+
+}
+
+
+.mh-hours-top small {
+
+    display: block;
+
+    margin-top: 2px;
+
+    color: var(--muted);
+
+    font-size: 12px;
+
+}
+
+
+.mh-hours-bottom {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    gap: 12px;
+
+    margin-top: 13px;
+
+    padding-top: 11px;
+
+    border-top: 1px dashed var(--border);
+
+    color: var(--text-soft);
+
+    font-size: 13px;
+
+}
+
+
+.mh-hours-bottom b {
+
+    color: var(--blue);
+
+    white-space: nowrap;
+
+    font-size: 14px;
+
+}
+
+
+/* =========================================================
+   24 HOURS
+========================================================= */
+
+.mh-24hour {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    padding: 14px;
+
+    border-radius: 11px;
+
+    background: var(--teal-soft);
+
+    border: 1px solid #c8e8e4;
+
+}
+
+
+.mh-24-icon {
+
+    width: 40px;
+
+    height: 40px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border-radius: 9px;
+
+    background: #ffffff;
+
+    color: var(--teal);
+
+    font-size: 17px;
+
+}
+
+
+.mh-24hour strong {
+
+    display: block;
+
+    color: #126e68;
+
+    font-size: 15px;
+
+}
+
+
+.mh-24hour span {
+
+    display: block;
+
+    margin-top: 2px;
+
+    color: #58807d;
+
+    font-size: 12px;
+
+}
+
+
+/* =========================================================
+   LINKS
+========================================================= */
+
+.mh-footer-links {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 5px;
+
+}
+
+
+.mh-footer-links a {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 11px;
+
+    min-height: 44px;
+
+    padding: 6px 9px;
+
+    border-radius: 8px;
+
+    color: var(--text-soft);
+
+    text-decoration: none;
+
+    font-size: 14px;
+
+    transition: all .2s ease;
+
+}
+
+
+.mh-link-icon {
+
+    width: 32px;
+
+    height: 32px;
+
+    min-width: 32px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border-radius: 8px;
+
+    background: var(--blue-soft);
+
+    color: var(--blue);
+
+    font-size: 13px;
+
+}
+
+
+.mh-footer-links a:hover {
+
+    background: #ffffff;
+
+    color: var(--blue);
+
+    transform: translateX(4px);
+
+    box-shadow:
+        0 4px 15px rgba(21,91,137,.06);
+
+}
+
+
+/* =========================================================
+   CONTACT
+========================================================= */
+
+.mh-contact {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    margin-bottom: 16px;
+
+}
+
+
+.mh-contact-icon {
+
+    width: 40px;
+
+    height: 40px;
+
+    min-width: 40px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border-radius: 9px;
+
+    background: var(--blue-soft);
+
+    color: var(--blue);
+
+}
+
+
+.mh-contact small {
+
+    display: block;
+
+    color: var(--muted);
+
+    font-size: 12px;
+
+}
+
+
+.mh-contact strong {
+
+    display: block;
+
+    margin-top: 1px;
+
+    color: var(--text);
+
+    font-size: 14px;
+
+    word-break: break-word;
+
+}
+
+
+/* =========================================================
+   EMERGENCY
+========================================================= */
+
+.mh-emergency {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 11px;
+
+    padding: 13px;
+
+    border: 1px solid #efcbd1;
+
+    border-radius: 11px;
+
+    background: var(--red-soft);
+
+}
+
+
+.mh-emergency-icon {
+
+    width: 40px;
+
+    height: 40px;
+
+    min-width: 40px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border-radius: 9px;
+
+    background: #ffffff;
+
+    color: var(--red);
+
+}
+
+
+.mh-emergency-info {
+
+    flex: 1;
+
+}
+
+
+.mh-emergency-info span {
+
+    display: block;
+
+    color: #98616a;
+
+    font-size: 12px;
+
+}
+
+
+.mh-emergency-info strong {
+
+    display: block;
+
+    color: var(--red);
+
+    font-size: 22px;
+
+    line-height: 1.25;
+
+}
+
+
+.mh-emergency > a {
+
+    width: 38px;
+
+    height: 38px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: var(--red);
+
+    color: #ffffff;
+
+    text-decoration: none;
+
+    font-size: 14px;
+
+    transition: .2s ease;
+
+}
+
+
+.mh-emergency > a:hover {
+
+    transform: scale(1.07);
+
+}
+
+
+/* =========================================================
+   SOCIAL
+========================================================= */
+
+.mh-connect {
+
+    margin: 18px 0 9px;
+
+    color: var(--muted);
+
+    font-size: 13px;
+
+}
+
+
+.mh-social {
+
+    display: flex;
+
+    gap: 8px;
+
+}
+
+
+.mh-social a {
+
+    width: 38px;
+
+    height: 38px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border: 1px solid var(--border);
+
+    border-radius: 9px;
+
+    background: #ffffff;
+
+    color: var(--blue);
+
+    text-decoration: none;
+
+    font-size: 15px;
+
+    transition: all .2s ease;
+
+}
+
+
+.mh-social a:hover {
+
+    color: #ffffff;
+
+    background: var(--blue);
+
+    border-color: var(--blue);
+
+    transform: translateY(-3px);
+
+}
+
+
+/* =========================================================
+   SERVICE BAR
+========================================================= */
+
+.mh-service-bar {
+
+    background: #ffffff;
+
+    border-top: 1px solid var(--border);
+
+    border-bottom: 1px solid var(--border);
+
+}
+
+
+.mh-service-container {
+
+    width: min(1440px, 100%);
+
+    margin: auto;
+
+    padding: 18px 45px;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 35px;
+
+}
+
+
+.mh-service-item {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 11px;
+
+}
+
+
+.mh-service-icon {
+
+    width: 42px;
+
+    height: 42px;
+
+    min-width: 42px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border-radius: 10px;
+
+}
+
+
+.mh-service-icon.blue {
+
+    background: var(--blue-soft);
+
+    color: var(--blue);
+
+}
+
+
+.mh-service-icon.teal {
+
+    background: var(--teal-soft);
+
+    color: var(--teal);
+
+}
+
+
+.mh-service-icon.green {
+
+    background: var(--green-soft);
+
+    color: var(--green);
+
+}
+
+
+.mh-service-item strong {
+
+    display: block;
+
+    color: var(--text);
+
+    font-size: 13px;
+
+}
+
+
+.mh-service-item span {
+
+    display: block;
+
+    margin-top: 1px;
+
+    color: var(--muted);
+
+    font-size: 11px;
+
+}
+
+
+.mh-system-status {
+
+    margin-left: auto;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    color: #26774b;
+
+    font-size: 13px;
+
+}
+
+
+.mh-system-status > span {
+
+    width: 9px;
+
+    height: 9px;
+
+    border-radius: 50%;
+
+    background: #2daa62;
+
+    box-shadow:
+        0 0 0 4px rgba(45,170,98,.12);
+
+}
+
+
+/* =========================================================
+   BOTTOM
+========================================================= */
+
+.mh-bottom {
+
+    width: min(1440px, 100%);
+
+    margin: auto;
+
+    padding: 18px 45px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 20px;
+
+    color: var(--muted);
+
+    font-size: 12px;
+
+}
+
+
+.mh-copyright {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 9px;
+
+}
+
+
+.mh-separator {
+
+    color: #c7d7de;
+
+}
+
+
+.mh-meta {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 18px;
+
+}
+
+
+.mh-meta > span {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 6px;
+
+}
+
+
+.mh-meta i {
+
+    color: var(--blue);
+
+}
+
+
+.mh-visitors {
+
+    padding: 6px 10px;
+
+    border-radius: 7px;
+
+    background: var(--blue-soft);
+
+    color: var(--blue);
+
+}
+
+
+/* =========================================================
+   LEGAL
+========================================================= */
+
+.mh-legal {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+    padding: 13px 20px;
+
+    background: #edf5f8;
+
+    color: #8a9da6;
+
+    font-size: 12px;
+
+}
+
+
+.mh-legal a {
+
+    color: #627e8b;
+
+    text-decoration: none;
+
+}
+
+
+.mh-legal a:hover {
+
+    color: var(--blue);
+
+    text-decoration: underline;
+
+}
+
+
+/* =========================================================
+   LARGE DESKTOP
+========================================================= */
+
+@media (min-width: 1600px) {
+
+    .mh-footer {
+
+        font-size: 17px;
+
+    }
+
+    .mh-footer-container {
+
+        padding-left: 65px;
+
+        padding-right: 65px;
+
+    }
+
+}
+
+
+/* =========================================================
+   LAPTOP / TABLET
+========================================================= */
+
+@media (max-width: 1150px) {
+
+    .mh-footer-container {
+
+        grid-template-columns: 1fr 1fr;
+
+        gap: 40px;
+
+    }
+
+
+    .mh-service-container {
+
+        flex-wrap: wrap;
+
+        gap: 18px 30px;
+
+    }
+
+
+    .mh-system-status {
+
+        margin-left: 0;
+
+    }
+
+}
+
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 800px) {
+
+    .mh-footer-container {
+
+        padding: 40px 28px;
+
+        gap: 35px;
+
+    }
+
+
+    .mh-service-container {
+
+        padding: 18px 28px;
+
+    }
+
+
+    .mh-bottom {
+
+        padding: 18px 28px;
+
+        flex-direction: column;
+
+        align-items: flex-start;
+
+    }
+
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 600px) {
+
+    .mh-footer-container {
+
+        grid-template-columns: 1fr;
+
+        padding: 38px 20px;
+
+        gap: 34px;
+
+    }
+
+
+    .mh-service-container {
+
+        flex-direction: column;
+
+        align-items: flex-start;
+
+        padding: 20px;
+
+        gap: 18px;
+
+    }
+
+
+    .mh-service-item {
+
+        width: 100%;
+
+    }
+
+
+    .mh-system-status {
+
+        margin-top: 4px;
+
+    }
+
+
+    .mh-bottom {
+
+        padding: 20px;
+
+    }
+
+
+    .mh-meta {
+
+        flex-direction: column;
+
+        align-items: flex-start;
+
+        gap: 10px;
+
+    }
+
+
+    .mh-copyright {
+
+        flex-wrap: wrap;
+
+    }
+
+
+    .mh-legal {
+
+        padding: 15px;
+
+        line-height: 1.8;
+
+    }
+
+}
+
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 420px) {
+
+    .mh-footer-container {
+
+        padding: 32px 16px;
+
+    }
+
+
+    .mh-brand {
+
+        gap: 12px;
+
+        align-items: flex-start;
+
+    }
+
+
+    .mh-emblem {
+
+        width: 58px;
+
+        height: 58px;
+
+        min-width: 58px;
+
+    }
+
+
+    .mh-emblem svg {
+
+        width: 48px;
+
+        height: 48px;
+
+    }
+
+
+    .mh-province {
+
+        font-size: 11px;
+
+    }
+
+
+    .mh-hospital-name {
+
+        font-size: 18px;
+
+    }
+
+
+    .mh-ministry {
+
+        font-size: 11px;
+
+    }
+
+
+    .mh-description {
+
+        font-size: 14px;
+
+    }
+
+
+    .mh-location {
+
+        font-size: 13px;
+
+    }
+
+
+    .mh-footer-title {
+
+        font-size: 17px;
+
+    }
+
+
+    .mh-hours-bottom {
+
+        flex-direction: column;
+
+        align-items: flex-start;
+
+    }
+
+
+    .mh-footer-links a {
+
+        min-height: 48px;
+
+        font-size: 14px;
+
+    }
+
+
+    .mh-emergency-info strong {
+
+        font-size: 21px;
+
+    }
+
+}
+
+
+/* =========================================================
+   ACCESSIBILITY / LARGE TEXT
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .mh-footer *,
+    .mh-footer *::before,
+    .mh-footer *::after {
+
+        transition: none !important;
+
+        animation: none !important;
+
+        scroll-behavior: auto !important;
+
+    }
+
+}
+
+
+/* =========================================================
+   HIGH CONTRAST
+========================================================= */
+
+.high-contrast .mh-footer {
+
+    --text: #071923;
+
+    --text-soft: #173b4d;
+
+    --muted: #405b68;
+
+    --border: #a9c0ca;
+
+}
+html {
+    font-size: 16px;
+}
+
+body {
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+button,
+input,
+select,
+textarea {
+    font-size: 16px;
+}
+
+@media (max-width: 600px) {
+    body {
+        font-size: 16px;
+    }
+
+    button {
+        min-height: 44px;
+    }
+}
+
+</style>
+
+<!-- ============ MODAL ============ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+<div id="print-slip"></div>
+
+<script>
+/* ================= STATE ================= */
+let seq = 24;
+let patients = [
+  {token:'A018', name:'दीपक बोहरा', nameEn:'Dipak Bohara', age:34, gender:'M', test:'CBC', status:'processing', times:{registered:'10:15 AM', collected:'10:25 AM'}},
+  {token:'A019', name:'सीता चौधरी', nameEn:'Sita Chaudhary', age:29, gender:'F', test:'Blood Sugar', status:'processing', times:{registered:'10:12 AM', collected:'10:22 AM'}},
+  {token:'A020', name:'गीता रावल', nameEn:'Gita Rawal', age:41, gender:'F', test:'Widal Test', status:'collected', times:{registered:'10:05 AM', collected:'10:20 AM'}},
+  {token:'A021', name:'रमेश जोशी', nameEn:'Ramesh Joshi', age:52, gender:'M', test:'Thyroid Profile', status:'collected', times:{registered:'10:00 AM', collected:'10:18 AM'}},
+  {token:'A022', name:'हरि शाही', nameEn:'Hari Shahi', age:38, gender:'M', test:'Urine Routine', status:'waiting', times:{registered:'09:58 AM'}},
+  {token:'A023', name:'किरण बिष्ट', nameEn:'Kiran Bista', age:27, gender:'M', test:'CBC', status:'review', times:{registered:'09:50 AM', collected:'10:05 AM', processing:'10:30 AM'}},
+  {token:'A024', name:'पूजा जोशी', nameEn:'Pooja Joshi', age:31, gender:'F', test:'X-Ray', status:'ready', times:{registered:'09:30 AM', collected:'09:45 AM', processing:'10:00 AM', review:'10:20 AM', ready:'10:35 AM'}},
+];
+let notices = [
+    {date:'२०८१/०५/२२', title:'निःशुल्क स्वास्थ्य शिविर सूचना', titleEn:'Free health camp notice', isNew:true},
+    {date:'२०८१/०५/१८', title:'प्रयोगशाला समय परिवर्तन सम्बन्धी', titleEn:'Laboratory timing change', isNew:false},
+    {date:'२०८१/०५/१०', title:'डिजिटल हस्ताक्षर प्रणाली लागू', titleEn:'Digital signature system enabled', isNew:false},
+];
+let users = [
+  {name:'रमेश शर्मा', role:'प्रयोगशाला प्राविधिक', status:'active'},
+  {name:'सुनिता कार्की', role:'रिसेप्सनिस्ट', status:'active'},
+  {name:'डा. अनिल श्रेष्ठ', role:'प्याथोलोजिस्ट', status:'active'},
+];
+let activityLog = [
+    {t:'10:30 AM', text:'टोकन A018 — प्रशोधनमा राखियो', textEn:'Token A018 — placed in processing'},
+    {t:'10:20 AM', text:'टोकन A020 — नमूना संकलित', textEn:'Token A020 — sample collected'},
+];
+let currentView='dashboard';
+let statusMap = {
+  registered:{ne:'दर्ता भयो',en:'Registered',cls:'st-registered'},
+  waiting:{ne:'प्रतीक्षामा',en:'Waiting',cls:'st-waiting'},
+  collected:{ne:'नमूना संकलित',en:'Sample Collected',cls:'st-collected'},
+  processing:{ne:'प्रशोधनमा',en:'Processing',cls:'st-processing'},
+  review:{ne:'डाक्टर प्रमाणिकरण',en:'Doctor Verification',cls:'st-review'},
+  ready:{ne:'तयार',en:'Ready',cls:'st-ready'}
+};
+let statusOrder=['registered','waiting','collected','processing','review','ready'];
+let testTypes = ['CBC','Blood Sugar','Widal Test','Thyroid Profile','Urine Routine','X-Ray','Lipid Profile','LFT'];
+
+function nextToken(){ seq++; return 'A0'+seq; }
+function isNepali(){ return document.body.classList.contains('lang-ne'); }
+function labelOf(s){ return isNepali()? statusMap[s].ne : statusMap[s].en; }
+
+/* ================= TOAST ================= */
+function toast(msg, type){
+  const wrap=document.getElementById('toastWrap');
+  const el=document.createElement('div');
+  el.className='toast '+(type||'');
+  el.innerHTML=msg;
+  wrap.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),300); }, 3200);
+}
+function logActivity(text){
+  const now=new Date();
+  let h=now.getHours(), m=now.getMinutes();
+  const ampm= h>=12?'PM':'AM'; let h12=h%12; if(h12===0) h12=12;
+  const t=h12+':'+String(m).padStart(2,'0')+' '+ampm;
+  activityLog.unshift({t, text});
+  activityLog=activityLog.slice(0,8);
+  renderBell();
+}
+
+/* ================= RENDER: NAV / TICKER / NOTICES ================= */
+function renderTicker(){
+    const items = notices.map((n,i)=>{
+        const t = isNepali()? n.title : (n.titleEn || n.title);
+        return `<a href="#" data-idx="${i}" class="ticker-link">${t}</a>`;
+    }).join('<span class="sep">•</span>');
+    const extra = isNepali() ? 'प्रयोगशाला सेवा बिहान ६ बजेदेखि राति १० बजेसम्म उपलब्ध' : 'Lab service available 6:00 AM–10:00 PM';
+    document.getElementById('tickerText').innerHTML = items + '<span class="sep">•</span>' + `<span class="ticker-extra">${extra}</span>`;
+}
+function renderNoticeBoard(){
+  const box=document.getElementById('noticeBoardList');
+    box.innerHTML = notices.slice(0,5).map(n=>`
+        <div class="notice-item">
+            <div class="n-date">${n.date}</div>
+            <div class="n-title">${isNepali()? n.title : (n.titleEn || n.title)}${n.isNew?'<span class="new-tag">NEW</span>':''}</div>
+        </div>`).join('');
+}
+function renderBell(){
+    const html = activityLog.map(a=>`<div class="bd-item"><b>${a.t}</b> — ${isNepali()? a.text : (a.textEn || a.text)}</div>`).join('');
+    document.getElementById('bellList').innerHTML = html || (isNepali()? '<div class="bd-item">कुनै गतिविधि छैन</div>' : '<div class="bd-item">No activity</div>');
+}
+// Ticker click: navigate to notices
+document.addEventListener('click', function(e){
+    const a = e.target.closest && e.target.closest('a.ticker-link');
+    if(a){
+        e.preventDefault();
+        // open notices view and focus
+        switchView('notices');
+        toast(isNepali()? 'सूचनाहरू खोल्दै...' : 'Opening notices...','success');
+    }
+});
+function renderDonut(){
+  const counts={};
+  patients.forEach(p=>{ counts[p.test]=(counts[p.test]||0)+1; });
+  const total=patients.length||1;
+  const colors=['#0A5C8C','#A8283A','#B8860B','#0E7C86','#5B3FA0','#9C6404','#1E7B45'];
+  let acc=0, stops=[];
+  Object.keys(counts).forEach((k,i)=>{
+    const pct = counts[k]/total*100;
+    stops.push(`${colors[i%colors.length]} ${acc}% ${acc+pct}%`);
+    acc+=pct;
+  });
+  document.getElementById('donut').style.background = `conic-gradient(${stops.join(',')})`;
+  document.getElementById('legend').innerHTML = Object.keys(counts).map((k,i)=>
+    `<div><span class="sw" style="background:${colors[i%colors.length]}"></span>${k} (${counts[k]})</div>`).join('');
+}
+
+/* ================= VIEWS ================= */
+function statCard(cls,lblNe,lblEn,val,view){
+  return `<div class="stat-card ${cls}">
+    <div class="lbl"><span class="ne-only">${lblNe}</span><span class="en-only">${lblEn}</span></div>
+    <div class="val">${val}</div>
+    <button class="lnk" data-view="${view}"><span class="ne-only">सबै हेर्नुहोस् →</span><span class="en-only">View all →</span></button>
+  </div>`;
+}
+
+function renderDashboard(){
+  const total=patients.length;
+  const collected=patients.filter(p=>['collected','processing','review','ready'].includes(p.status)).length;
+  const processing=patients.filter(p=>p.status==='processing').length;
+  const ready=patients.filter(p=>p.status==='ready').length;
+  const rows = patients.map(p=>`
+    <tr>
+      <td><span class="token">${p.token}</span></td>
+      <td>${isNepali()?p.name:p.nameEn}</td>
+      <td>${p.test}</td>
+      <td><span class="status-pill ${statusMap[p.status].cls}">${labelOf(p.status)}</span></td>
+      <td><button class="btn btn-primary btn-sm" data-action="openStatus" data-token="${p.token}">${isNepali()?'अद्यावधिक':'Update'}</button></td>
+    </tr>`).join('');
+  const first = patients[0];
+
+  document.getElementById('mainCol').innerHTML = `
+    <div class="page-title-row">
+      <div><h2>आजको सारांश</h2><div class="eng"><span class="en-only">Operational Overview</span><span class="ne-only">२०८१ भदौ २४ गते</span></div></div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-outline" id="exportBtn">⬇ <span class="ne-only">निर्यात</span><span class="en-only">Export</span></button>
+        <button class="btn btn-primary" id="newPatientBtn">+ <span class="ne-only">नयाँ बिरामी दर्ता</span><span class="en-only">Register Patient</span></button>
+      </div>
+    </div>
+    <div class="stat-grid">
+      ${statCard('c1','आजका बिरामी','Total Patients',total,'registration')}
+      ${statCard('c2','संकलित नमूना','Samples Collected',collected,'collection')}
+      ${statCard('c3','प्रशोधनमा','In Process',processing,'orders')}
+      ${statCard('c4','तयार प्रतिवेदन','Reports Ready',ready,'reports')}
+    </div>
+    <div class="dashboard-hero">
+      <div>
+        <div class="hero-kicker"><span class="ne-only">कार्य सञ्चालन सारांश</span><span class="en-only">Operations Summary</span></div>
+        <h3><span class="ne-only">प्रयोगशाला सञ्चालनलाई एकै दृष्टिमा नियन्त्रण गर्नुहोस्</span><span class="en-only">Monitor the laboratory workflow from one clear view</span></h3>
+        <p><span class="ne-only">वर्तमान टोकन, प्रतीक्षा स्थिति र प्रतिवेदन तयारीलाई सरल रूपमा व्यवस्थापन गर्नुहोस्।</span><span class="en-only">Track the active queue, specimen progression, and report readiness in one place.</span></p>
+      </div>
+      <div class="hero-meta">
+        <div class="hero-pill"><span class="ne-only">अर्को टोकन:</span><span class="en-only">Next token:</span> <strong>${first?first.token:'—'}</strong></div>
+        <div class="hero-pill"><span class="ne-only">अनुमानित प्रतीक्षा:</span><span class="en-only">Estimated wait:</span> <strong>३०–४० मिनेट</strong></div>
+      </div>
+    </div>
+    <div class="dashboard-grid">
+      <div class="dashboard-main">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>🧾 <span class="ne-only">आजको परीक्षण लाइन</span><span class="en-only">Live Test Queue</span></h3>
+            <div class="mini-search"><input id="dashSearch" placeholder="खोज्नुहोस् / Search"></div>
+          </div>
+          <div class="panel-body" style="padding:0;">
+                        <table id="queueTable"><thead><tr>
+                            <th><span class="ne-only">टोकन</span><span class="en-only">Token</span></th>
+                            <th><span class="ne-only">बिरामी</span><span class="en-only">Patient</span></th>
+                            <th><span class="ne-only">परीक्षण</span><span class="en-only">Test</span></th>
+                            <th><span class="ne-only">स्थिति</span><span class="en-only">Status</span></th>
+                            <th></th>
+                        </tr></thead><tbody>${rows}</tbody></table>
+          </div>
+        </div>
+      </div>
+      <div class="dashboard-side">
+        <div class="panel">
+          <div class="panel-head"><h3><span class="ne-only">परीक्षण स्थिति अद्यावधिक</span><span class="en-only">Status Update</span></h3><span class="eng-small">Token <span id="statusTokenLabel">${first?first.token:'—'}</span></span></div>
+          <div class="panel-body" id="statusPanelBody"></div>
+        </div>
+
+      </div>
+    </div>`;
+  renderStatusPanel(first? first.token : null);
+  updateSidebarQueueDisplay(first);
+  document.getElementById('dashSearch').addEventListener('input', e=>filterTable('queueTable', e.target.value));
+  document.getElementById('newPatientBtn').addEventListener('click', openRegisterModal);
+  document.getElementById('exportBtn').addEventListener('click', ()=>toast(isNepali()?'CSV फाइल तयार पारियो ✓':'CSV export ready ✓','success'));
+}
+
+function updateSidebarQueueDisplay(patient){
+  const tokenEl = document.getElementById('sideQCurrent');
+  const nameEl = document.getElementById('sideQName');
+  if(!tokenEl || !nameEl) return;
+  if(!patient){
+    tokenEl.textContent = '—';
+    nameEl.textContent = '';
+    return;
+  }
+  tokenEl.textContent = patient.token;
+  nameEl.textContent = isNepali() ? patient.name : patient.nameEn;
+}
+
+function renderStatusPanel(token){
+  const p = patients.find(x=>x.token===token);
+  const body = document.getElementById('statusPanelBody');
+  if(!body) return;
+  if(!p){ body.innerHTML='<p style="color:var(--text-soft); font-size:.8rem;">बिरामी छैन।</p>'; return; }
+  document.getElementById('statusTokenLabel').textContent = p.token;
+  const idx = statusOrder.indexOf(p.status);
+  const trackHtml = statusOrder.map((s,i)=>{
+    let cls = i<idx?'done':(i===idx?'active':'pending');
+    let icon = i<idx?'✓':(i===idx?'●':'○');
+    let time = p.times[s]||'—';
+    return `<div class="track-item ${cls}"><div class="dot">${icon}</div><div class="t-name">${labelOf(s)}</div><div class="t-time">${time}</div></div>`;
+  }).join('');
+  const nextStatus = statusOrder[idx+1];
+  body.innerHTML = `
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:22px;">
+      <div class="status-form">
+        <label>बिरामी / टोकन</label>
+        <select id="statusPatientSelect">${patients.map(x=>`<option value="${x.token}" ${x.token===p.token?'selected':''}>${x.token} — ${isNepali()?x.name:x.nameEn}</option>`).join('')}</select>
+        <label>परीक्षण</label>
+        <input value="${p.test}" disabled>
+        <label>हालको स्थिति</label>
+        <input value="${labelOf(p.status)}" disabled>
+        <label>अर्को स्थिति</label>
+        <select id="nextStatusSelect">${nextStatus? `<option value="${nextStatus}">${labelOf(nextStatus)}</option>` : `<option>—</option>`}</select>
+        <div style="margin-top:14px; display:flex; gap:8px;">
+          <button class="btn btn-primary" id="applyStatusBtn" ${!nextStatus?'disabled':''}>स्थिति अद्यावधिक गर्नुहोस्</button>
+          <button class="btn btn-outline" id="printTokenFromPanel">🖨️ प्रिन्ट</button>
+        </div>
+      </div>
+      <div class="track-list">${trackHtml}</div>
+    </div>`;
+  document.getElementById('statusPatientSelect').addEventListener('change', e=>renderStatusPanel(e.target.value));
+  const applyBtn=document.getElementById('applyStatusBtn');
+  if(applyBtn) applyBtn.addEventListener('click', ()=>advanceStatus(p.token));
+  document.getElementById('printTokenFromPanel').addEventListener('click', ()=>printToken(p.token));
+}
+
+function advanceStatus(token){
+  const p = patients.find(x=>x.token===token);
+  const idx = statusOrder.indexOf(p.status);
+  const next = statusOrder[idx+1];
+  if(!next) return;
+  p.status = next;
+  const now=new Date(); let h=now.getHours(),m=now.getMinutes(); const ampm=h>=12?'PM':'AM'; let h12=h%12; if(h12===0)h12=12;
+  p.times[next] = h12+':'+String(m).padStart(2,'0')+' '+ampm;
+  logActivity(`टोकन ${p.token} — ${labelOf(next)}`);
+  toast(`${isNepali()?'टोकन':'Token'} ${p.token} → ${labelOf(next)} ✓`,'success');
+  refreshAll();
+  renderStatusPanel(token);
+}
+
+function openStatusInline(token){
+  if(currentView!=='dashboard'){ switchView('dashboard'); setTimeout(()=>renderStatusPanel(token),0); }
+  else renderStatusPanel(token);
+  document.getElementById('statusPanelBody')?.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+/* ---- Registration view ---- */
+function renderRegistration(){
+  const rows = patients.map(p=>`
+    <tr><td><span class="token">${p.token}</span></td><td>${isNepali()?p.name:p.nameEn}</td><td>${p.age}</td><td>${p.gender}</td><td>${p.test}</td>
+    <td><span class="status-pill ${statusMap[p.status].cls}">${labelOf(p.status)}</span></td></tr>`).join('');
+  document.getElementById('mainCol').innerHTML = `
+    <div class="page-title-row"><div><h2>बिरामी दर्ता</h2><div class="eng en-only">Patient Registration</div></div>
+      <button class="btn btn-primary" id="regOpenBtn">+ नयाँ बिरामी</button></div>
+    <div class="panel"><div class="panel-head"><h3>दर्ता भएका बिरामीहरू <span class="eng-small">Registered Patients</span></h3>
+      <div class="mini-search"><input id="regSearch" placeholder="खोज्नुहोस्"></div></div>
+                    <div class="panel-body" style="padding:0;"><table id="regTable"><thead><tr>
+                        <th><span class="ne-only">टोकन</span><span class="en-only">Token</span></th>
+                        <th><span class="ne-only">नाम</span><span class="en-only">Name</span></th>
+                        <th><span class="ne-only">उमेर</span><span class="en-only">Age</span></th>
+                        <th><span class="ne-only">लिङ्ग</span><span class="en-only">Gender</span></th>
+                        <th><span class="ne-only">परीक्षण</span><span class="en-only">Test</span></th>
+                        <th><span class="ne-only">स्थिति</span><span class="en-only">Status</span></th>
+                    </tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  document.getElementById('regOpenBtn').addEventListener('click', openRegisterModal);
+  document.getElementById('regSearch').addEventListener('input', e=>filterTable('regTable', e.target.value));
+}
+
+/* ---- Orders view ---- */
+function renderOrders(){
+  const rows = patients.map(p=>`
+    <tr><td><span class="token">${p.token}</span></td><td>${isNepali()?p.name:p.nameEn}</td><td>${p.test}</td>
+    <td><span class="status-pill ${statusMap[p.status].cls}">${labelOf(p.status)}</span></td>
+    <td><button class="btn btn-outline btn-sm" data-action="openStatus" data-token="${p.token}">व्यवस्थापन</button></td></tr>`).join('');
+    document.getElementById('mainCol').innerHTML = `
+        <div class="page-title-row"><div><h2><span class="ne-only">परीक्षण/आदेशहरू</span><span class="en-only">Tests / Orders</span></h2></div></div>
+        <div class="panel"><div class="panel-head"><h3><span class="ne-only">सबै आदेशहरू</span><span class="en-only">All Orders</span> <span class="eng-small"></span></h3>
+            <div class="panel-tools">
+                <select class="mini-select" id="orderStatusFilter"><option value="">${isNepali()? 'सबै स्थिति' : 'All Status'}</option>${statusOrder.map(s=>`<option value="${s}">${labelOf(s)}</option>`).join('')}</select>
+                <div class="mini-search"><input id="orderSearch" placeholder="${isNepali()? 'खोज्नुहोस्' : 'Search'}"></div>
+            </div></div>
+            <div class="panel-body" style="padding:0;"><table id="ordersTable"><thead><tr>
+                <th><span class="ne-only">टोकन</span><span class="en-only">Token</span></th>
+                <th><span class="ne-only">बिरामी</span><span class="en-only">Patient</span></th>
+                <th><span class="ne-only">परीक्षण</span><span class="en-only">Test</span></th>
+                <th><span class="ne-only">स्थिति</span><span class="en-only">Status</span></th>
+                <th></th>
+            </tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  document.getElementById('orderSearch').addEventListener('input', e=>filterTable('ordersTable', e.target.value));
+  document.getElementById('orderStatusFilter').addEventListener('change', e=>{
+    const val=e.target.value;
+    document.querySelectorAll('#ordersTable tbody tr').forEach((tr,i)=>{
+      const p=patients[i]; tr.style.display = (!val || p.status===val) ? '' : 'none';
+    });
+  });
+}
+
+/* ---- Collection view ---- */
+function renderCollection(){
+  const pending = patients.filter(p=>p.status==='registered'||p.status==='waiting');
+  const rows = pending.map(p=>`
+    <tr><td><span class="token">${p.token}</span></td><td>${isNepali()?p.name:p.nameEn}</td><td>${p.test}</td>
+    <td><span class="status-pill ${statusMap[p.status].cls}">${labelOf(p.status)}</span></td>
+    <td><button class="btn btn-teal btn-sm" data-action="collect" data-token="${p.token}">नमूना संकलन गर्नुहोस्</button></td></tr>`).join('')
+    || `<tr class="empty-row"><td colspan="5">कुनै बाँकी नमूना संकलन छैन ✓</td></tr>`;
+    document.getElementById('mainCol').innerHTML = `
+        <div class="page-title-row"><div><h2><span class="ne-only">नमूना संकलन</span><span class="en-only">Sample Collection</span></h2></div></div>
+        <div class="panel"><div class="panel-head"><h3><span class="ne-only">संकलन बाँकी</span><span class="en-only">Pending Collection</span></h3></div>
+            <div class="panel-body" style="padding:0;"><table><thead><tr>
+                <th><span class="ne-only">टोकन</span><span class="en-only">Token</span></th>
+                <th><span class="ne-only">बिरामी</span><span class="en-only">Patient</span></th>
+                <th><span class="ne-only">परीक्षण</span><span class="en-only">Test</span></th>
+                <th><span class="ne-only">स्थिति</span><span class="en-only">Status</span></th>
+                <th></th>
+            </tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+
+/* ---- Reports view ---- */
+function renderReports(){
+  const done = patients.filter(p=>p.status==='ready'||p.status==='review');
+  const rows = done.map(p=>`
+    <tr><td><span class="token">${p.token}</span></td><td>${isNepali()?p.name:p.nameEn}</td><td>${p.test}</td>
+    <td><span class="status-pill ${statusMap[p.status].cls}">${labelOf(p.status)}</span></td>
+    <td style="display:flex; gap:6px;">
+      <button class="btn btn-outline btn-sm" data-action="viewReport" data-token="${p.token}">हेर्नुहोस्</button>
+      <button class="btn btn-primary btn-sm" data-action="downloadReport" data-token="${p.token}" ${p.status!=='ready'?'disabled':''}>डाउनलोड</button>
+    </td></tr>`).join('') || `<tr class="empty-row"><td colspan="5">हाल कुनै प्रतिवेदन तयार छैन</td></tr>`;
+    document.getElementById('mainCol').innerHTML = `
+        <div class="page-title-row"><div><h2><span class="ne-only">प्रतिवेदनहरू</span><span class="en-only">Reports</span></h2></div></div>
+        <div class="panel"><div class="panel-head"><h3><span class="ne-only">प्रतिवेदन सूची</span><span class="en-only">Report List</span></h3></div>
+            <div class="panel-body" style="padding:0;"><table><thead><tr>
+                <th><span class="ne-only">टोकन</span><span class="en-only">Token</span></th>
+                <th><span class="ne-only">बिरामी</span><span class="en-only">Patient</span></th>
+                <th><span class="ne-only">परीक्षण</span><span class="en-only">Test</span></th>
+                <th><span class="ne-only">स्थिति</span><span class="en-only">Status</span></th>
+                <th></th>
+            </tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+
+/* ---- Users view ---- */
+function renderUsers(){
+  const rows = users.map(u=>`<tr><td>${u.name}</td><td>${u.role}</td><td><span class="status-pill st-collected">सक्रिय</span></td></tr>`).join('');
+    document.getElementById('mainCol').innerHTML = `
+        <div class="page-title-row"><div><h2><span class="ne-only">प्रयोगकर्ता व्यवस्थापन</span><span class="en-only">Users</span></h2></div>
+            <button class="btn btn-primary" id="addUserBtn">+ <span class="ne-only">नयाँ प्रयोगकर्ता</span><span class="en-only">New User</span></button></div>
+        <div class="panel"><div class="panel-head"><h3><span class="ne-only">सक्रिय प्रयोगकर्ताहरू</span><span class="en-only">Active Users</span></h3></div>
+            <div class="panel-body" style="padding:0;"><table><thead><tr>
+                <th><span class="ne-only">नाम</span><span class="en-only">Name</span></th>
+                <th><span class="ne-only">भूमिका</span><span class="en-only">Role</span></th>
+                <th><span class="ne-only">स्थिति</span><span class="en-only">Status</span></th>
+            </tr></thead><tbody id="usersTbody">${rows}</tbody></table></div></div>`;
+  document.getElementById('addUserBtn').addEventListener('click', ()=>{
+    openModal(`
+      <div class="modal-head"><h3>नयाँ प्रयोगकर्ता थप्नुहोस्</h3><button class="modal-close" data-close>×</button></div>
+      <div class="modal-body">
+        <label>पूरा नाम</label><input id="uName" placeholder="जस्तै: सुजन तामाङ">
+        <label>भूमिका</label><select id="uRole"><option>प्रयोगशाला प्राविधिक</option><option>रिसेप्सनिस्ट</option><option>प्याथोलोजिस्ट</option><option>प्रशासक</option></select>
+      </div>
+      <div class="modal-foot"><button class="btn btn-outline" data-close>रद्द</button><button class="btn btn-primary" id="uSaveBtn">थप्नुहोस्</button></div>`);
+    document.getElementById('uSaveBtn').addEventListener('click', ()=>{
+      const name=document.getElementById('uName').value.trim();
+      if(!name){ toast('कृपया नाम लेख्नुहोस्','warn'); return; }
+      users.push({name, role:document.getElementById('uRole').value, status:'active'});
+      closeModal(); renderUsers(); toast('प्रयोगकर्ता थपियो ✓','success');
+    });
+  });
+}
+
+/* ---- Notices view ---- */
+function renderNotices(){
+    const rows = notices.map((n,i)=>`<tr><td>${n.date}</td><td>${isNepali()?n.title:(n.titleEn||n.title)}${n.isNew?'<span class="new-tag">NEW</span>':''}</td><td><button class="btn btn-outline btn-sm" data-action="delNotice" data-idx="${i}">${isNepali()?'हटाउनुहोस्':'Remove'}</button></td></tr>`).join('');
+    document.getElementById('mainCol').innerHTML = `
+        <div class="page-title-row"><div><h2><span class="ne-only">सूचना व्यवस्थापन</span><span class="en-only">Notice Management</span></h2></div>
+            <button class="btn btn-primary" id="addNoticeBtn">+ <span class="ne-only">नयाँ सूचना</span><span class="en-only">New Notice</span></button></div>
+        <div class="panel"><div class="panel-head"><h3><span class="ne-only">सबै सूचनाहरू</span><span class="en-only">All Notices</span></h3></div>
+            <div class="panel-body" style="padding:0;"><table><thead><tr>
+                <th><span class="ne-only">मिति</span><span class="en-only">Date</span></th>
+                <th><span class="ne-only">शीर्षक</span><span class="en-only">Title</span></th>
+                <th></th>
+            </tr></thead><tbody id="noticesTbody">${rows}</tbody></table></div></div>`;
+  document.getElementById('addNoticeBtn').addEventListener('click', ()=>{
+    openModal(`
+      <div class="modal-head"><h3>नयाँ सूचना थप्नुहोस्</h3><button class="modal-close" data-close>×</button></div>
+      <div class="modal-body"><label>शीर्षक</label><input id="nTitle" placeholder="सूचनाको शीर्षक लेख्नुहोस्"><label>मिति (BS)</label><input id="nDate" value="२०८१/०५/२४"></div>
+      <div class="modal-foot"><button class="btn btn-outline" data-close>रद्द</button><button class="btn btn-primary" id="nSaveBtn">प्रकाशित गर्नुहोस्</button></div>`);
+    document.getElementById('nSaveBtn').addEventListener('click', ()=>{
+      const title=document.getElementById('nTitle').value.trim();
+      if(!title){ toast('कृपया शीर्षक लेख्नुहोस्','warn'); return; }
+      notices.unshift({date:document.getElementById('nDate').value, title, isNew:true});
+      closeModal(); renderNotices(); renderNoticeBoard(); renderTicker();
+      toast('सूचना प्रकाशित भयो ✓','success');
+    });
+  });
+}
+
+/* ---- Settings view ---- */
+function renderSettings(){
+    document.getElementById('mainCol').innerHTML = `
+        <div class="page-title-row"><div><h2><span class="ne-only">सेटिङ</span><span class="en-only">Settings</span></h2></div></div>
+        <div class="panel"><div class="panel-head"><h3><span class="ne-only">पहुँच विकल्प</span><span class="en-only">Accessibility</span></h3></div>
+            <div class="panel-body">
+                <div class="form-item"><span class="f-name"><span class="ne-only">उच्च कन्ट्रास्ट मोड</span><span class="en-only">High contrast mode</span></span><input type="checkbox" id="settingsContrast"></div>
+                <div class="form-item"><span class="f-name"><span class="ne-only">फन्ट साइज ठूलो पार्नुहोस्</span><span class="en-only">Increase font size</span></span><input type="checkbox" id="settingsBigFont"></div>
+                <div class="form-item"><span class="f-name"><span class="ne-only">सूचना ध्वनि</span><span class="en-only">Notification sound</span></span><input type="checkbox" checked></div>
+            </div></div>
+        <div class="panel"><div class="panel-head"><h3><span class="ne-only">प्रणाली जानकारी</span><span class="en-only">System Information</span></h3></div>
+            <div class="panel-body" style="font-size:.8rem; color:var(--text-soft); line-height:1.9;">
+                <div><span class="ne-only">संस्करण:</span><span class="en-only">Version:</span> LIMS v2.3.1</div>
+                <div><span class="ne-only">अन्तिम अद्यावधिक:</span><span class="en-only">Last updated:</span> २०८१/०५/२४</div>
+                <div><span class="ne-only">सर्भर स्थिति:</span><span class="en-only">Server status:</span> <span style="color:var(--success); font-weight:700;">● <span class="ne-only">सक्रिय</span><span class="en-only">Active</span></span></div>
+            </div></div>`;
+  document.getElementById('settingsContrast').checked = document.body.classList.contains('high-contrast');
+  document.getElementById('settingsContrast').addEventListener('change', ()=>document.body.classList.toggle('high-contrast'));
+  document.getElementById('settingsBigFont').addEventListener('change', e=>{
+    document.documentElement.style.fontSize = e.target.checked ? '17px' : '15px';
+  });
+}
+
+/* ================= MODAL SYSTEM ================= */
+function openModal(html){
+  document.getElementById('modalBox').innerHTML = html;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click', closeModal));
+}
+function closeModal(){ document.getElementById('modalOverlay').classList.remove('open'); }
+document.getElementById('modalOverlay').addEventListener('click', e=>{ if(e.target.id==='modalOverlay') closeModal(); });
+
+function openRegisterModal(){
+  openModal(`
+    <div class="modal-head"><h3> नयाँ बिरामी दर्ता</h3><button class="modal-close" data-close>×</button></div>
+    <div class="modal-body">
+      <label>पूरा नाम / Full Name</label><input id="pName" placeholder="जस्तै: Pradeep Nath">
+      <label>उमेर / Age</label><input id="pAge" type="number" placeholder="जस्तै: 30">
+      <label>लिङ्ग / Gender</label><select id="pGender"><option value="M">Male</option><option value="F">Female</option><option value="O">Other</option></select>
+      <label>परीक्षण छान्नुहोस् / Select Test</label><select id="pTest">${testTypes.map(t=>`<option>${t}</option>`).join('')}</select>
+      <label>सम्पर्क नं. / Contact No.</label><input id="pContact" placeholder="98XXXXXXXX">
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" data-close>रद्द</button><button class="btn btn-primary" id="pSaveBtn">दर्ता गर्नुहोस् र टोकन दिनुहोस्</button></div>`);
+  document.getElementById('pSaveBtn').addEventListener('click', ()=>{
+    const name=document.getElementById('pName').value.trim();
+    const age=document.getElementById('pAge').value || '—';
+    if(!name){ toast('कृपया बिरामीको नाम लेख्नुहोस्','warn'); return; }
+    const token = nextToken();
+    const p = {token, name, nameEn:name, age, gender:document.getElementById('pGender').value, test:document.getElementById('pTest').value, status:'registered', times:{registered: nowTime()}};
+    patients.push(p);
+    closeModal();
+    logActivity(`नयाँ बिरामी दर्ता — ${token}`);
+    toast(`${isNepali()?'बिरामी दर्ता सम्पन्न! टोकन':'Patient registered! Token'}: <b>${token}</b>`,'success');
+    refreshAll();
+    printToken(token, true);
+  });
+}
+
+function nowTime(){
+  const now=new Date(); let h=now.getHours(),m=now.getMinutes(); const ampm=h>=12?'PM':'AM'; let h12=h%12; if(h12===0)h12=12;
+  return h12+':'+String(m).padStart(2,'0')+' '+ampm;
+}
+
+function printToken(token, silent){
+  const p = patients.find(x=>x.token===token);
+  if(!p){ toast('कृपया पहिले टोकन छान्नुहोस्','warn'); return; }
+  document.getElementById('print-slip').innerHTML = `
+    <div style="font-family:'Noto Sans Devanagari',sans-serif; border:2px solid #0A5C8C; padding:24px; max-width:380px; text-align:center;">
+      <h2 style="color:#0A5C8C;">महाकाली प्रादेशिक अस्पताल</h2>
+      <div style="font-size:12px; color:#555;">प्रयोगशाला टोकन पर्ची</div>
+      <div style="font-size:44px; font-weight:800; margin:16px 0; font-family:monospace; color:#A8283A;">${p.token}</div>
+      <table style="width:100%; text-align:left; font-size:13px;">
+        <tr><td>बिरामीको नाम</td><td><b>${p.name}</b></td></tr>
+        <tr><td>परीक्षण</td><td><b>${p.test}</b></td></tr>
+        <tr><td>दर्ता समय</td><td><b>${p.times.registered||nowTime()}</b></td></tr>
+      </table>
+      <p style="font-size:11px; margin-top:14px; color:#777;">कृपया आफ्नो पालो पर्खनुहोस्। धन्यवाद।</p>
+    </div>`;
+  if(!silent) toast(isNepali()?'प्रिन्ट पूर्वावलोकन तयार गरियो':'Print preview ready','success');
+  setTimeout(()=>window.print(), silent?400:100);
+}
+
+/* ================= EVENT DELEGATION ================= */
+document.addEventListener('click', e=>{
+  const t = e.target.closest('[data-action]');
+  if(t){
+    const action=t.dataset.action, token=t.dataset.token;
+    if(action==='openStatus') openStatusInline(token);
+    if(action==='collect'){
+      const p=patients.find(x=>x.token===token);
+      p.status='collected'; p.times.collected=nowTime();
+      logActivity(`टोकन ${token} — नमूना संकलित`);
+      toast(`${token} ${isNepali()?'नमूना संकलित भयो ✓':'sample collected ✓'}`,'success');
+      refreshAll();
+    }
+    if(action==='viewReport'){
+      const p=patients.find(x=>x.token===token);
+      openModal(`<div class="modal-head"><h3> प्रतिवेदन — ${p.token}</h3><button class="modal-close" data-close>×</button></div>
+        <div class="modal-body">
+          <p><b>बिरामी:</b> ${isNepali()?p.name:p.nameEn}</p>
+          <p><b>परीक्षण:</b> ${p.test}</p>
+          <p><b>स्थिति:</b> ${labelOf(p.status)}</p>
+          <p style="margin-top:10px; padding:10px; background:var(--info-bg); border-radius:6px; font-size:.78rem;">डिजिटल हस्ताक्षर प्रमाणित — डा. अनिल श्रेष्ठ द्वारा प्रमाणित</p>
+        </div>
+        <div class="modal-foot"><button class="btn btn-outline" data-close>बन्द गर्नुहोस्</button><button class="btn btn-primary" onclick="printToken('${token}')">🖨️ प्रिन्ट</button></div>`);
+    }
+    if(action==='downloadReport'){
+      toast(`${token}_Report.pdf ${isNepali()?'डाउनलोड सुरु भयो ✓':'download started ✓'}`,'success');
+    }
+    if(action==='delNotice'){
+      notices.splice(parseInt(t.dataset.idx),1);
+      renderNotices(); renderNoticeBoard(); renderTicker();
+    }
+  }
+  const navBtn = e.target.closest('[data-view]');
+  if(navBtn){ e.preventDefault(); switchView(navBtn.dataset.view); }
+  const formBtn = e.target.closest('[data-form]');
+  if(formBtn){ toast(`${formBtn.dataset.form}_form.pdf ${isNepali()?'डाउनलोड सुरु भयो ✓':'downloading ✓'}`,'success'); }
+});
+
+function filterTable(tableId, query){
+  query=query.toLowerCase();
+  document.querySelectorAll('#'+tableId+' tbody tr').forEach(tr=>{
+    tr.style.display = tr.textContent.toLowerCase().includes(query) ? '' : 'none';
+  });
+}
+
+/* ================= VIEW SWITCH ================= */
+const viewRenderers = {dashboard:renderDashboard, registration:renderRegistration, orders:renderOrders, collection:renderCollection, reports:renderReports, users:renderUsers, notices:renderNotices, settings:renderSettings};
+const viewLabels = {ne: {dashboard:'ड्यासबोर्ड', registration:'बिरामी दर्ता', orders:'परीक्षण/आदेश', collection:'नमूना संकलन', reports:'प्रतिवेदनहरू', users:'प्रयोगकर्ता', notices:'सूचनाहरू', settings:'सेटिङ'}, en: {dashboard:'Dashboard', registration:'Registration', orders:'Tests/Orders', collection:'Sample Collection', reports:'Reports', users:'Users', notices:'Notices', settings:'Settings'}};
+function switchView(view){
+  currentView=view;
+  document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('active', b.dataset.view===view));
+    document.getElementById('breadcrumbCurrent').textContent = isNepali() ? viewLabels.ne[view] : viewLabels.en[view];
+  (viewRenderers[view]||renderDashboard)();
+}
+
+function refreshAll(){
+  renderDonut();
+  if(currentView==='dashboard'){
+    const scrollPos = document.getElementById('mainCol').scrollTop;
+    renderDashboard();
+  } else if(viewRenderers[currentView]) {
+    viewRenderers[currentView]();
+  }
+}
+
+/* ================= GLOBAL CONTROLS ================= */
+document.getElementById('mainNav').addEventListener('click', e=>{
+  const b=e.target.closest('button[data-view]');
+  if(b) switchView(b.dataset.view);
+});
+document.getElementById('fontInc').addEventListener('click', ()=>{
+  const cur=parseFloat(getComputedStyle(document.documentElement).fontSize);
+  document.documentElement.style.fontSize=Math.min(cur+1,20)+'px';
+});
+document.getElementById('fontDec').addEventListener('click', ()=>{
+  const cur=parseFloat(getComputedStyle(document.documentElement).fontSize);
+  document.documentElement.style.fontSize=Math.max(cur-1,12)+'px';
+});
+document.getElementById('fontReset').addEventListener('click', ()=>document.documentElement.style.fontSize='15px');
+document.getElementById('contrastBtn').addEventListener('click', ()=>{
+  document.body.classList.toggle('high-contrast');
+  document.getElementById('contrastBtn').classList.toggle('on', document.body.classList.contains('high-contrast'));
+});
+function setLang(lang){
+    if(lang==='ne'){
+        document.body.classList.add('lang-ne');
+        document.body.classList.remove('lang-en');
+    } else {
+        document.body.classList.add('lang-en');
+        document.body.classList.remove('lang-ne');
+    }
+    document.documentElement.lang = (lang==='ne') ? 'ne' : 'en';
+    try{ localStorage.setItem('siteLang', lang); }catch(e){}
+}
+
+function updateLangA11y(){
+    const langBtn = document.getElementById('langToggle');
+    const langBtn2 = document.getElementById('langToggle2');
+    const nep = isNepali();
+    if(langBtn) { langBtn.setAttribute('aria-pressed', String(nep)); langBtn.setAttribute('aria-label', nep ? 'Switch to English' : 'Switch to नेपाली'); }
+    if(langBtn2) { langBtn2.setAttribute('aria-pressed', String(nep)); langBtn2.setAttribute('aria-label', nep ? 'Switch to English' : 'Switch to नेपाली'); }
+}
+
+function toggleLang(){
+    const newLang = isNepali() ? 'en' : 'ne';
+    setLang(newLang);
+    refreshAll(); renderNoticeBoard(); renderBell();
+    if(typeof updateSidebarQueueDisplay === 'function' && patients.length > 0) updateSidebarQueueDisplay(patients[0]);
+    updateLangA11y();
+    const langBtn = document.getElementById('langToggle'); if(langBtn) langBtn.focus();
+    toast(isNepali()? 'भाषा नेपालीमा परिवर्तन भयो' : 'Language switched to English','success');
+}
+
+document.getElementById('langToggle').addEventListener('click', toggleLang);
+document.getElementById('langToggle2').addEventListener('click', toggleLang);
+
+function initLang(){
+    const saved = (function(){ try{ return localStorage.getItem('siteLang'); }catch(e){return null;} })();
+    if(saved==='ne' || saved==='en') setLang(saved);
+    else {
+        // respect existing body class if present, else default to Nepali
+        if(document.body.classList.contains('lang-en')) setLang('en');
+        else setLang('ne');
+    }
+    updateLangA11y();
+}
+
+initLang();
+function initFloatingButtons(){
+    const a11yFab = document.getElementById('a11yFab');
+    const a11yPanel = document.getElementById('a11yPanel');
+    const grievanceFab = document.getElementById('grievanceFab');
+
+    if(a11yFab && a11yPanel){
+        a11yFab.addEventListener('click', e=>{
+            e.stopPropagation();
+            a11yPanel.classList.toggle('open');
+        });
+
+        document.addEventListener('click', e=>{
+            if(!e.target.closest('#a11yPanel') && !e.target.closest('#a11yFab')) a11yPanel.classList.remove('open');
+        });
+
+        document.addEventListener('keydown', e=>{
+            if(e.key==='Escape') a11yPanel.classList.remove('open');
+        });
+    }
+
+    if(grievanceFab){
+        grievanceFab.addEventListener('click', openGrievanceModal);
+    }
+}
+
+initFloatingButtons();
+document.getElementById('bellBtn').addEventListener('click', e=>{
+  e.stopPropagation();
+  document.getElementById('bellDrop').classList.toggle('hidden');
+});
+document.addEventListener('click', e=>{
+  if(!e.target.closest('#bellWrap')) document.getElementById('bellDrop').classList.add('hidden');
+});
+document.getElementById('qaSearchIcon').addEventListener('click', ()=>document.getElementById('globalSearch').focus());
+document.getElementById('qaRegister').addEventListener('click', openRegisterModal);
+document.getElementById('qaAddTest').addEventListener('click', openRegisterModal);
+document.getElementById('qaPrint').addEventListener('click', ()=>{
+  if(patients.length) printToken(patients[patients.length-1].token);
+});
+document.getElementById('qaSearch').addEventListener('click', ()=>document.getElementById('globalSearch').focus());
+document.getElementById('globalSearch').addEventListener('keydown', e=>{
+  if(e.key==='Enter'){
+    const q=e.target.value.trim().toUpperCase();
+    const found = patients.find(p=> p.token.toUpperCase()===q || p.name.includes(e.target.value) || p.nameEn.toLowerCase().includes(e.target.value.toLowerCase()));
+    if(found){ switchView('orders'); setTimeout(()=>filterTable('ordersTable', q.startsWith('A')? q : e.target.value),0); toast(`भेटियो: ${found.token}`,'success'); }
+    else toast(isNepali()?'बिरामी फेला परेन':'Patient not found','warn');
+  }
+});
+document.getElementById('grievanceLink').addEventListener('click', e=>{ e.preventDefault(); openGrievanceModal(); });
+function openGrievanceModal(){
+  openModal(`
+        <div class="modal-head"><h3><span class="ne-only">समस्या रिपोर्ट फारम</span><span class="en-only">Issue Report Form</span></h3><button class="modal-close" data-close>×</button></div>
+        <div class="modal-body">
+            <label><span class="ne-only">पूरा नाम</span><span class="en-only">Full name</span></label><input id="gName" placeholder="तपाईंको नाम / Your name">
+            <label><span class="ne-only">सम्पर्क नं.</span><span class="en-only">Contact no.</span></label><input id="gContact" placeholder="98XXXXXXXX">
+            <label><span class="ne-only">विषय</span><span class="en-only">Subject</span></label>
+            <select id="gSubject">
+                <option><span class="ne-only">सेवा ढिलाइ</span><span class="en-only">Service delay</span></option>
+                <option><span class="ne-only">कर्मचारी व्यवहार</span><span class="en-only">Staff conduct</span></option>
+                <option><span class="ne-only">प्रतिवेदन त्रुटि</span><span class="en-only">Report error</span></option>
+                <option><span class="ne-only">अन्य</span><span class="en-only">Other</span></option>
+            </select>
+            <label><span class="ne-only">विवरण</span><span class="en-only">Details</span></label><textarea id="gDetail" rows="3" placeholder="आफ्नो समस्या लेख्नुहोस्... / Describe your issue..."></textarea>
+        </div>
+        <div class="modal-foot"><button class="btn btn-outline" data-close><span class="ne-only">रद्द</span><span class="en-only">Cancel</span></button><button class="btn btn-crimson" id="gSubmitBtn"><span class="ne-only">पेश गर्नुहोस्</span><span class="en-only">Submit</span></button></div>`);
+    document.getElementById('gSubmitBtn').addEventListener('click', ()=>{
+        const name=document.getElementById('gName').value.trim();
+        if(!name){ toast(isNepali()?'कृपया नाम लेख्नुहोस्':'Please enter your name','warn'); return; }
+        const ref = 'ISS-'+Math.floor(1000+Math.random()*9000);
+        closeModal();
+        toast(`${isNepali()?'समस्या रिपोर्ट भयो! सन्दर्भ नं.':'Issue reported! Reference'}: <b>${ref}</b>`,'success');
+    });
+}
+document.getElementById('rtiLink').addEventListener('click', e=>{ e.preventDefault(); toast(isNepali()?'सूचनाको हक सम्बन्धी पृष्ठ खुल्दैछ...':'Opening RTI page...'); });
+document.getElementById('rtiLink2').addEventListener('click', e=>{ e.preventDefault(); toast(isNepali()?'सूचनाको हक सम्बन्धी पृष्ठ खुल्दैछ...':'Opening RTI page...'); });
+document.getElementById('sitemapLink').addEventListener('click', e=>{ e.preventDefault(); toast('Sitemap coming soon'); });
+
+/* ================= CLOCK ================= */
+function tickClock(){
+  const now=new Date();
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  let h=now.getHours(),m=now.getMinutes(); const ampm=h>=12?'PM':'AM'; let h12=h%12; if(h12===0)h12=12;
+  document.getElementById('clockLine').textContent = `${days[now.getDay()]}, 08 ${months[now.getMonth()]} 2026 · ${h12}:${String(m).padStart(2,'0')} ${ampm}`;
+}
+setInterval(tickClock, 30000);
+
+/* ================= INIT ================= */
+renderTicker(); renderNoticeBoard(); renderBell(); renderDonut(); switchView('dashboard');
+</script>
+</body>
+</html>
